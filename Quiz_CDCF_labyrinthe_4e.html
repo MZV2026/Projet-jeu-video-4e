@@ -65,12 +65,12 @@ button.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
     <div class="mascot" aria-hidden="true">🕹️</div>
     <div class="kicker">Studio de développement • Technologie 4e</div>
     <h1>MISSION<br>LABYRINTHE 2D</h1>
-    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds à 12 questions : les 8 premières suivent l'ordre logique du cahier des charges, puis 4 questions complémentaires sont tirées au sort.</p>
-    <div class="meta"><span class="pill">👥 Travail en binôme</span><span class="pill">💻 Scratch</span><span class="pill">⏱️ 12 questions</span></div>
+    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds à 15 questions : les 10 premières portent sur les exigences essentielles du cahier des charges, puis 5 questions complémentaires sont tirées au sort.</p>
+    <div class="meta"><span class="pill">👥 Travail en binôme</span><span class="pill">💻 Scratch</span><span class="pill">⏱️ 15 questions</span></div>
   </header>
 
   <main class="panel" id="quizPanel">
-    <div class="topline"><span id="counter">QUESTION 1 / 12</span><span id="points">⭐ 0 point</span></div>
+    <div class="topline"><span id="counter">QUESTION 1 / 15</span><span id="points">⭐ 0 point</span></div>
     <div class="progress"><div class="bar" id="progress"></div></div>
     <div id="questionArea">
       <span class="tag" id="category">🎮 Mission</span>
@@ -102,7 +102,9 @@ const coreQuestions = [
  {cat:"⏱️ Le chronométrage",q:"Quels sont les deux modes de chronométrage autorisés ?",a:["Un chronomètre progressif ou un compte à rebours.","Un chronomètre caché ou un chronomètre visible.","Un temps choisi par le joueur ou un temps illimité.","Un compte à rebours ou un nombre de vies."],ok:0,why:"Le chronomètre peut augmenter depuis le début ou diminuer à partir d'une durée initiale.",ref:"§04 — Le chronométrage."},
  {cat:"📋 Les règles",q:"Où faut-il annoncer le mode choisi et la durée du chronométrage ?",a:["Uniquement dans les crédits.","Dans les règles du jeu, avant le début de la partie.","Seulement à l'écran « Perdu ».","Il n'est pas nécessaire de les annoncer."],ok:1,why:"Le mode choisi et la durée autorisée doivent être indiqués dans les règles du jeu.",ref:"§02 et §04 — Écrans obligatoires et chronométrage."},
  {cat:"🏁 Victoire",q:"Dans quelle situation le joueur gagne-t-il ?",a:["Dès qu'il touche un mur.","Quand le chronomètre commence.","Lorsqu'il atteint la sortie avant la fin du temps autorisé.","Lorsqu'il termine tous les écrans du jeu."],ok:2,why:"La victoire est déclenchée si le personnage atteint la sortie avant la fin du temps autorisé.",ref:"§05 — Conditions de victoire et de défaite."},
- {cat:"⌛ Défaite",q:"Que se passe-t-il si le temps est écoulé avant que le personnage atteigne la sortie ?",a:["Le joueur gagne quand même.","Le jeu continue indéfiniment.","Le personnage revient au départ sans message.","Le joueur perd et l'écran de fin perdu apparaît."],ok:3,why:"Si le temps est écoulé avant que le personnage atteigne la sortie, le joueur perd.",ref:"§05 — Conditions de victoire et de défaite."}
+ {cat:"⌛ Défaite",q:"Que se passe-t-il si le temps est écoulé avant que le personnage atteigne la sortie ?",a:["Le joueur gagne quand même.","Le jeu continue indéfiniment.","Le personnage revient au départ sans message.","Le joueur perd et l'écran de fin perdu apparaît."],ok:3,why:"Si le temps est écoulé avant que le personnage atteigne la sortie, le joueur perd.",ref:"§05 — Conditions de victoire et de défaite."},
+ {cat:"🌍 Univers du jeu",q:"Tu crées un jeu sur le thème de l'exploration spatiale. Quel choix respecte le mieux le cahier des charges ?",a:["Mélanger un astronaute, un chevalier médiéval et des objets de cuisine.","Choisir des personnages, objets et décors qui appartiennent tous à l'univers spatial.","Utiliser des images sans lien entre elles, mais avec les mêmes dimensions.","Changer de thème graphique à chaque écran."],ok:1,why:"Les personnages, objets et décors doivent appartenir au même thème afin de créer un univers cohérent.",ref:"§07 — Contraintes de réalisation : univers cohérent."},
+ {cat:"🎵 Ambiance sonore",q:"Quelle proposition respecte le mieux les contraintes concernant l'ambiance sonore ?",a:["Utiliser obligatoirement la même musique très forte sur tous les écrans.","Ne mettre aucun son, car les musiques sont interdites.","Choisir des fonds sonores adaptés à l'univers et éventuellement différents selon les écrans.","Lancer plusieurs musiques en même temps pour varier l'ambiance."],ok:2,why:"Les fonds sonores peuvent varier selon les écrans et doivent être cohérents avec l'univers du jeu, sans gêner le joueur.",ref:"§07 — Contraintes de réalisation : identité visuelle et sonore."}
 ];
 const extraQuestions = [
  {cat:"🔄 Nouvelle partie",q:"Le joueur choisit de recommencer. Quelle remise à zéro est nécessaire ?",a:["Seul le décor doit être rechargé.","Le personnage revient au départ, le temps et les variables retrouvent leurs valeurs initiales.","Le personnage garde sa position et le temps continue.","Le joueur doit fermer Scratch et relancer le projet."],ok:1,why:"Une nouvelle partie doit replacer le personnage au départ, réinitialiser le chronométrage et remettre les variables à leurs valeurs initiales.",ref:"§06 — Recommencer une partie."},
@@ -119,7 +121,7 @@ const extraQuestions = [
  {cat:"🤝 Travail en binôme",q:"Quelle organisation est la plus efficace pour travailler à deux ?",a:["Un seul élève réalise tout le projet sans expliquer à l'autre.","Les deux élèves attendent que le professeur donne chaque instruction.","Les deux élèves se répartissent certaines tâches, échangent et vérifient ensemble le résultat.","Chacun crée un jeu différent sans mise en commun."],ok:2,why:"Le travail en binôme suppose une répartition réfléchie des tâches, de la communication et une vérification commune du jeu.",ref:"§09 — Organiser et suivre votre projet."}
 ];
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function buildQuiz(){return [...coreQuestions,...shuffle(extraQuestions).slice(0,4)];}
+function buildQuiz(){return [...coreQuestions,...shuffle(extraQuestions).slice(0,5)];}
 let questions = buildQuiz();
 
 let index=0,score=0,answered=false,missed=[];
@@ -154,8 +156,10 @@ function select(choice){
 function finish(){
  $("questionArea").classList.add("hidden");$("result").classList.add("show");
  $("progress").style.width="100%";$("counter").textContent="MISSION TERMINÉE";
- $("finalScore").textContent=`${score} / ${questions.length}`;
- let msg=score>=10?"Excellent travail ! Tu maîtrises l'essentiel du cahier des charges.":score>=7?"Bien joué ! Relis les points indiqués dans tes réponses incorrectes pour consolider tes connaissances.":"Il est temps de repartir en exploration : reprends le cahier des charges et cherche les sections indiquées dans le bilan.";
+ $("finalScore").textContent=`${score} / 15`;
+ const note20=(score*20/15).toFixed(1).replace(".",",");
+ $("finalScore").textContent=`${score} / 15 • Note : ${note20} / 20`;
+ let msg=score>=13?"Excellent travail ! Tu maîtrises très bien le cahier des charges.":score>=10?"Bon travail ! Tu as compris l'essentiel. Relis les points signalés pour consolider tes connaissances.":score>=8?"Résultat à consolider : relis les sections indiquées puis recommence le quiz pour vérifier tes acquis.":"Il est préférable de recommencer le quiz. Reprends le cahier des charges, notamment les sections signalées dans le bilan, puis retente ta chance.";
  $("resultText").textContent=msg;
  $("review").innerHTML=missed.length?`<b>À revoir dans le cahier des charges :</b>`+missed.map(x=>`<li>${x.ref}</li>`).join(""):"<li>Bravo : aucune réponse incorrecte. Tu peux passer à la conception de ton jeu !</li>";
 }
