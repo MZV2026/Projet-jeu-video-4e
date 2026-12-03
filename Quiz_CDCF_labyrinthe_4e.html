@@ -67,7 +67,7 @@ button.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
     <div class="mascot" aria-hidden="true">🕹️</div>
     <div class="kicker">Studio de développement • Technologie 4e</div>
     <h1>MISSION<br>LABYRINTHE 2D</h1>
-    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds aux 12 questions pour prouver que tu connais les règles de la mission !</p>
+    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds à 12 questions tirées au sort pour prouver que tu connais les règles de la mission !</p>
     <div class="meta"><span class="pill">👥 Travail en binôme</span><span class="pill">💻 Scratch</span><span class="pill">⏱️ 12 questions</span></div>
   </header>
 
@@ -96,80 +96,33 @@ button.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="footer">📘 Le document de référence reste le cahier des charges : cherche les réponses, ne devine pas au hasard !</div>
 </div>
 <script>
-const questions = [
- {cat:"🧭 La mission",q:"Quel est l'objectif principal du jeu à réaliser ?",a:[
- "Construire un jeu de plateforme avec plusieurs personnages.",
- "Guider un personnage dans un labyrinthe jusqu'à la sortie.",
- "Faire disparaître tous les murs du labyrinthe.",
- "Arriver au meilleur score en ramassant des objets."
- ],ok:1,why:"La mission consiste à créer un jeu vidéo 2D dans lequel le joueur guide un personnage à travers un labyrinthe jusqu'à la sortie.",ref:"Cahier des charges, §01 — Votre mission."},
- {cat:"🖥️ Les écrans",q:"Quel écran doit notamment présenter le but, les commandes et les conditions de victoire et de défaite ?",a:[
- "L'écran d'accueil.",
- "L'écran des crédits.",
- "L'écran des règles.",
- "L'écran « Gagné »."
- ],ok:2,why:"L'écran des règles doit expliquer le but du jeu, les commandes, les conditions de victoire et de défaite, ainsi que le mode et la durée du chronométrage.",ref:"§02 — Les écrans obligatoires."},
- {cat:"🎮 Les commandes",q:"Avec quelles commandes le personnage principal doit-il obligatoirement être contrôlé ?",a:[
- "Avec les quatre touches directionnelles du clavier.",
- "Avec la souris uniquement.",
- "Avec les touches A, Z, E et R.",
- "Automatiquement, sans intervention du joueur."
- ],ok:0,why:"Le cahier des charges impose les quatre touches directionnelles : haut, bas, gauche et droite.",ref:"§03 — Le personnage et ses déplacements."},
- {cat:"🧱 Les collisions",q:"Le personnage touche un mur. Que doit-il se passer ?",a:[
- "Il perd une vie, puis continue.",
- "Il perd des points et recule.",
- "Il traverse le mur si le joueur insiste.",
- "Le mur bloque le personnage ; aucun point ni aucune vie ne sont retirés."
- ],ok:3,why:"Les murs doivent bloquer le personnage. Le déplacement est annulé ou corrigé. Une collision ne retire ni point ni vie.",ref:"§03 — Règle de collision obligatoire."},
- {cat:"⏱️ Le chronométrage",q:"Quels sont les deux modes de chronométrage autorisés ?",a:[
- "Un chronomètre progressif ou un compte à rebours.",
- "Un chronomètre caché ou un chronomètre visible.",
- "Un temps choisi par le joueur ou un temps illimité.",
- "Un compte à rebours ou un nombre de vies."
- ],ok:0,why:"Le mode A est un chronomètre qui augmente depuis le début ; le mode B est un compte à rebours qui diminue depuis une valeur initiale.",ref:"§04 — Le chronométrage."},
- {cat:"📋 Les règles",q:"Où faut-il annoncer le mode choisi et la durée du chronométrage ?",a:[
- "Uniquement dans les crédits.",
- "Dans les règles du jeu, avant le début de la partie.",
- "Seulement à l'écran « Perdu ».",
- "Il n'est pas nécessaire de les annoncer."
- ],ok:1,why:"Le mode et la durée du chronométrage doivent être annoncés dans les règles du jeu, accessibles avant le début de la partie.",ref:"§02 et §04 — Écrans obligatoires et chronométrage."},
- {cat:"🏁 Victoire / défaite",q:"Dans quelle situation le joueur gagne-t-il ?",a:[
- "Dès qu'il touche un mur.",
- "Quand le chronomètre commence.",
- "Lorsqu'il atteint la sortie avant la fin du temps autorisé.",
- "Lorsqu'il termine tous les écrans du jeu."
- ],ok:2,why:"La victoire est déclenchée si le personnage atteint la sortie avant la fin du temps autorisé. Sinon, le joueur perd lorsque le temps est écoulé.",ref:"§05 — Conditions de victoire et de défaite."},
- {cat:"🔄 Nouvelle partie",q:"Le joueur choisit de recommencer. Quelle remise à zéro est nécessaire ?",a:[
- "Seul le décor doit être rechargé.",
- "Le personnage revient au départ, le temps et les variables retrouvent leurs valeurs initiales.",
- "Le personnage garde sa position et le temps continue.",
- "Le joueur doit fermer Scratch et relancer le projet."
- ],ok:1,why:"Une nouvelle partie doit replacer le personnage au départ, réinitialiser le chronométrage et remettre les variables à leurs valeurs de départ.",ref:"§06 — Recommencer une partie."},
- {cat:"🎨 Ressources",q:"Tu utilises une image trouvée sur Internet. Quelle règle dois-tu respecter ?",a:[
- "Toutes les images trouvées sur Internet sont utilisables librement.",
- "Il suffit de citer le moteur de recherche.",
- "Tu peux l'utiliser sans condition si elle est modifiée.",
- "Elle doit être libre de droits ou sous licence autorisant son utilisation, et sa source doit figurer dans les crédits."
- ],ok:3,why:"Les images, sons et musiques doivent être libres de droits ou utilisés avec une licence qui l'autorise. Les sources doivent être indiquées dans la page « Crédits ».",ref:"§02 et §07 — Écrans obligatoires et contraintes de réalisation."},
- {cat:"✨ Améliorations",q:"À quel moment peux-tu ajouter des vies, un score ou plusieurs niveaux ?",a:[
- "Avant même que le personnage puisse se déplacer.",
- "Uniquement si le jeu n'a pas d'écran de fin.",
- "Après avoir réalisé et vérifié toutes les fonctions obligatoires.",
- "Ces améliorations sont obligatoires pour tous les jeux."
- ],ok:2,why:"Les améliorations sont facultatives. Elles ne doivent être ajoutées qu'une fois toutes les fonctions obligatoires réalisées et vérifiées.",ref:"§08 — Améliorations facultatives."},
- {cat:"🗓️ Organisation",q:"Après avoir imaginé le jeu et réalisé son scénario, quelle étape vient ensuite dans l'organisation proposée ?",a:[
- "Décrire le fonctionnement avec un algorithme.",
- "Présenter immédiatement le jeu à la classe.",
- "Créer les crédits définitifs.",
- "Ajouter les bonus et les malus."
- ],ok:0,why:"L'ordre proposé est : analyser le cahier des charges, imaginer le jeu et réaliser le scénario, décrire le fonctionnement avec un algorithme, construire un planning, programmer, tester/corriger, puis présenter.",ref:"§09 — Organiser et suivre votre projet."},
- {cat:"🧪 Tests et validation",q:"Qui peut tester votre jeu avant sa présentation finale ?",a:[
- "Uniquement les deux élèves qui l'ont programmé.",
- "Un autre binôme, afin de tester le jeu et aider à repérer les anomalies.",
- "Personne : si le jeu démarre, il est forcément terminé.",
- "Uniquement le professeur, sans que les élèves corrigent."
- ],ok:1,why:"Le cahier des charges prévoit qu'un autre binôme pourra tester le jeu. Les anomalies constatées devront ensuite être corrigées.",ref:"§10 — Tester et valider votre jeu."}
+const coreQuestions = [
+ {cat:"🧭 La mission",q:"Quel est l'objectif principal du jeu à réaliser ?",a:["Construire un jeu de plateforme avec plusieurs personnages.","Guider un personnage dans un labyrinthe jusqu'à la sortie.","Faire disparaître tous les murs du labyrinthe.","Arriver au meilleur score en ramassant des objets."],ok:1,why:"La mission consiste à créer un jeu vidéo 2D dans lequel le joueur guide un personnage à travers un labyrinthe jusqu'à la sortie.",ref:"§01 — Votre mission."},
+ {cat:"🖥️ Les écrans",q:"Quels écrans doivent obligatoirement apparaître dans le jeu ?",a:["Accueil, règles, jeu, gagné, perdu et crédits.","Un seul écran de jeu avec un bouton recommencer.","Accueil, boutique et classement uniquement.","Un écran par niveau, sans écran de fin."],ok:0,why:"Le jeu doit comporter six écrans : accueil, règles, jeu, fin gagné, fin perdu et crédits.",ref:"§02 — Les écrans obligatoires."},
+ {cat:"🎮 Les commandes",q:"Avec quelles commandes le personnage principal doit-il obligatoirement être contrôlé ?",a:["Avec les quatre touches directionnelles du clavier.","Avec la souris uniquement.","Avec les touches A, Z, E et R.","Automatiquement, sans intervention du joueur."],ok:0,why:"Le personnage est contrôlé à l'aide des quatre flèches du clavier : haut, bas, gauche et droite.",ref:"§03 — Le personnage et ses déplacements."},
+ {cat:"🧱 Les collisions",q:"Le personnage touche un mur. Que doit-il se passer ?",a:["Il perd une vie, puis continue.","Il perd des points et recule.","Il traverse le mur si le joueur insiste.","Le mur bloque le personnage ; aucun point ni aucune vie ne sont retirés."],ok:3,why:"Les murs doivent bloquer le personnage. Une collision ne retire ni point ni vie.",ref:"§03 — Règle de collision obligatoire."},
+ {cat:"⏱️ Le chronométrage",q:"Quels sont les deux modes de chronométrage autorisés ?",a:["Un chronomètre progressif ou un compte à rebours.","Un chronomètre caché ou un chronomètre visible.","Un temps choisi par le joueur ou un temps illimité.","Un compte à rebours ou un nombre de vies."],ok:0,why:"Le chronomètre peut augmenter depuis le début ou diminuer à partir d'une durée initiale.",ref:"§04 — Le chronométrage."},
+ {cat:"📋 Les règles",q:"Où faut-il annoncer le mode choisi et la durée du chronométrage ?",a:["Uniquement dans les crédits.","Dans les règles du jeu, avant le début de la partie.","Seulement à l'écran « Perdu ».","Il n'est pas nécessaire de les annoncer."],ok:1,why:"Le mode choisi et la durée autorisée doivent être indiqués dans les règles du jeu.",ref:"§02 et §04 — Écrans obligatoires et chronométrage."},
+ {cat:"🏁 Victoire",q:"Dans quelle situation le joueur gagne-t-il ?",a:["Dès qu'il touche un mur.","Quand le chronomètre commence.","Lorsqu'il atteint la sortie avant la fin du temps autorisé.","Lorsqu'il termine tous les écrans du jeu."],ok:2,why:"La victoire est déclenchée si le personnage atteint la sortie avant la fin du temps autorisé.",ref:"§05 — Conditions de victoire et de défaite."},
+ {cat:"⌛ Défaite",q:"Que se passe-t-il si le temps est écoulé avant que le personnage atteigne la sortie ?",a:["Le joueur gagne quand même.","Le jeu continue indéfiniment.","Le personnage revient au départ sans message.","Le joueur perd et l'écran de fin perdu apparaît."],ok:3,why:"Si le temps est écoulé avant que le personnage atteigne la sortie, le joueur perd.",ref:"§05 — Conditions de victoire et de défaite."}
 ];
+const extraQuestions = [
+ {cat:"🔄 Nouvelle partie",q:"Le joueur choisit de recommencer. Quelle remise à zéro est nécessaire ?",a:["Seul le décor doit être rechargé.","Le personnage revient au départ, le temps et les variables retrouvent leurs valeurs initiales.","Le personnage garde sa position et le temps continue.","Le joueur doit fermer Scratch et relancer le projet."],ok:1,why:"Une nouvelle partie doit replacer le personnage au départ, réinitialiser le chronométrage et remettre les variables à leurs valeurs initiales.",ref:"§06 — Recommencer une partie."},
+ {cat:"⏱️ Départ du temps",q:"À quel moment le chronométrage doit-il démarrer ?",a:["Dès l'ouverture du projet Scratch.","Quand le joueur atteint la moitié du labyrinthe.","Au lancement de la partie.","Quand le joueur atteint la sortie."],ok:2,why:"Le chronométrage démarre au lancement de la partie, pas pendant l'écran d'accueil ou les règles.",ref:"§04 — Le chronométrage."},
+ {cat:"⏹️ Arrêt du temps",q:"Quand faut-il arrêter le chronométrage ?",a:["Dès que le joueur touche un mur.","À la fin de la partie, qu'elle soit gagnée ou perdue.","Uniquement lorsque le joueur gagne.","Il ne doit jamais s'arrêter."],ok:1,why:"Le temps doit s'arrêter lorsque la partie se termine, aussi bien en cas de victoire que de défaite.",ref:"§04 — Le chronométrage."},
+ {cat:"🔁 Réinitialisation",q:"Pourquoi faut-il réinitialiser le chronomètre lorsqu'on recommence une partie ?",a:["Pour que la nouvelle partie commence avec une durée correcte.","Pour accélérer le déplacement du personnage.","Pour modifier automatiquement le labyrinthe.","Pour conserver le temps de la partie précédente."],ok:0,why:"Le chronométrage doit repartir de sa valeur initiale à chaque nouvelle partie.",ref:"§04 et §06 — Chronométrage et nouvelle partie."},
+ {cat:"🎨 Ressources",q:"Tu utilises une image ou une musique trouvée sur Internet. Quelle règle dois-tu respecter ?",a:["Tout ce qui est en ligne est libre d'utilisation.","Il suffit de citer le moteur de recherche.","La ressource doit être utilisable selon sa licence et sa source doit être mentionnée dans les crédits.","Il est interdit d'utiliser toute ressource extérieure."],ok:2,why:"Les images, sons et musiques doivent être utilisables selon leur licence. Leur source doit être indiquée dans les crédits.",ref:"§02 et §07 — Écrans obligatoires et contraintes de réalisation."},
+ {cat:"✨ Améliorations",q:"Les vies, bonus, objets et niveaux supplémentaires sont…",a:["Obligatoires avant de commencer le jeu.","Des améliorations facultatives.","Interdits dans le projet.","À réaliser avant les commandes du personnage."],ok:1,why:"Ces éléments sont des extensions possibles : ils ne remplacent pas les fonctions obligatoires.",ref:"§08 — Améliorations facultatives."},
+ {cat:"🎯 Priorités",q:"Ton jeu comporte déjà des bonus, mais le personnage traverse encore les murs. Que dois-tu faire en priorité ?",a:["Ajouter encore des bonus.","Changer la musique.","Réaliser et corriger la collision avec les murs, qui est obligatoire.","Créer un deuxième niveau."],ok:2,why:"Il faut d'abord obtenir un jeu conforme au cahier des charges. Les améliorations facultatives viennent ensuite.",ref:"§03 et §08 — Fonctions obligatoires et améliorations."},
+ {cat:"🧠 Algorithme",q:"À quoi sert l'algorithme préparé avant la programmation ?",a:["À décrire, étape par étape, le fonctionnement prévu du jeu.","À décorer les écrans du jeu.","À répartir les tâches entre les deux élèves uniquement.","À remplacer les tests."],ok:0,why:"L'algorithme décrit la logique et les étapes du fonctionnement du jeu avant leur traduction en blocs Scratch.",ref:"§09 — Organiser et suivre votre projet."},
+ {cat:"🗓️ Planning",q:"À quoi sert le planning du projet ?",a:["À décrire les déplacements du personnage pendant la partie.","À organiser les tâches à réaliser, leur durée et leur répartition.","À choisir les couleurs du labyrinthe uniquement.","À afficher le chronomètre du jeu."],ok:1,why:"Le planning concerne la fabrication du projet : tâches, ordre, durée et répartition du travail.",ref:"§09 — Organiser et suivre votre projet."},
+ {cat:"🧪 Tests",q:"Pourquoi faire tester le jeu par un autre binôme ?",a:["Pour lui faire choisir le nom du jeu.","Pour éviter de devoir programmer les écrans.","Pour vérifier le fonctionnement et repérer des problèmes auxquels les créateurs n'ont pas pensé.","Pour obtenir automatiquement une meilleure note."],ok:2,why:"Un autre binôme peut repérer des anomalies ou des difficultés d'utilisation. Il faut ensuite corriger les problèmes constatés.",ref:"§10 — Tester et valider votre jeu."},
+ {cat:"🛠️ Corrections",q:"Un test montre que le bouton « Rejouer » ne fonctionne pas. Quelle est la bonne démarche ?",a:["Supprimer l'écran de fin.","Noter le problème, corriger le programme puis refaire le test.","Laisser le bouton : il est facultatif.","Demander au joueur de redémarrer son ordinateur."],ok:1,why:"Un test sert à détecter une anomalie. Il faut corriger le programme puis vérifier à nouveau que la fonction est opérationnelle.",ref:"§10 — Tester et valider votre jeu."},
+ {cat:"🤝 Travail en binôme",q:"Quelle organisation est la plus efficace pour travailler à deux ?",a:["Un seul élève réalise tout le projet sans expliquer à l'autre.","Les deux élèves attendent que le professeur donne chaque instruction.","Les deux élèves se répartissent certaines tâches, échangent et vérifient ensemble le résultat.","Chacun crée un jeu différent sans mise en commun."],ok:2,why:"Le travail en binôme suppose une répartition réfléchie des tâches, de la communication et une vérification commune du jeu.",ref:"§09 — Organiser et suivre votre projet."}
+];
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildQuiz(){return shuffle([...coreQuestions,...shuffle(extraQuestions).slice(0,4)]);}
+let questions = buildQuiz();
 
 let index=0,score=0,answered=false,missed=[];
 const $=id=>document.getElementById(id);
@@ -209,7 +162,7 @@ function finish(){
  $("review").innerHTML=missed.length?`<b>À revoir dans le cahier des charges :</b>`+missed.map(x=>`<li>${x.ref}</li>`).join(""):"<li>Bravo : aucune réponse incorrecte. Tu peux passer à la conception de ton jeu !</li>";
 }
 $("next").addEventListener("click",()=>{if(!answered)return;if(index<questions.length-1){index++;render()}else finish()});
-$("restart").addEventListener("click",()=>{index=0;score=0;missed=[];$("questionArea").classList.remove("hidden");$("result").classList.remove("show");render()});
+$("restart").addEventListener("click",()=>{index=0;score=0;missed=[];questions=buildQuiz();$("questionArea").classList.remove("hidden");$("result").classList.remove("show");render()});
 render();
 </script>
 </body>
