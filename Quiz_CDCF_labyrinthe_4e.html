@@ -1,23 +1,216 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quiz — Cahier des charges | Labyrinthe 4e</title><style>
-:root{--bg:#081426;--panel:#10243d;--panel2:#142d49;--cyan:#45e6f5;--green:#9cff75;--pink:#ff70bd;--text:#edf7ff;--muted:#a9bfd2;--line:#294765}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#18385b 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,Segoe UI,sans-serif;min-height:100vh;padding:24px}.wrap{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--cyan);font-weight:800;letter-spacing:1px;font-size:.85rem}.hero,.panel{background:linear-gradient(145deg,var(--panel),#0b1c31);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:18px;box-shadow:0 12px 35px #0005}.hero{text-align:center}.pixel{font-size:2.6rem;letter-spacing:5px}.hero h1{font-size:clamp(1.7rem,5vw,2.7rem);margin:8px 0;color:var(--cyan)}.hero p,.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--green);color:var(--green);padding:5px 10px;border-radius:20px;font-size:.8rem;font-weight:700}.progress{height:9px;background:#07101e;border-radius:10px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}.question{font-size:1.35rem;font-weight:750;margin:18px 0}.answers{display:grid;gap:10px}.answer{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;color:var(--text);font:inherit;cursor:pointer;transition:.15s}.answer:hover{border-color:var(--cyan);transform:translateY(-1px)}.answer.selected{border-color:var(--cyan);background:#16405a}.answer.correct{border-color:var(--green);background:#193b36}.answer.wrong{border-color:var(--pink);background:#49243d}.feedback{margin-top:16px;padding:14px;border-radius:12px;background:#0a192b;border:1px solid var(--line);line-height:1.5}.feedback strong{color:var(--green)}.btn{border:0;border-radius:10px;background:var(--cyan);color:#061526;font-weight:900;padding:12px 20px;cursor:pointer;margin-top:18px}.btn:disabled{opacity:.35;cursor:not-allowed}.hidden{display:none}.score{font-size:3.2rem;color:var(--green);font-weight:900}.resultitem{padding:10px 0;border-bottom:1px solid var(--line)}footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px}@media(max-width:600px){body{padding:12px}.hero,.panel{padding:18px}.top{font-size:.72rem}}
-</style></head><body><main class="wrap"><div class="top"><span>▣ TECHNO QUEST</span><span>MISSION 4e · SCRATCH</span></div><section class="hero"><div class="pixel">▦ ▣ ▦</div><span class="tag">DÉFI DE COMPRÉHENSION</span><h1>Le cahier des charges</h1><p>As-tu bien compris les règles du projet « Jeu vidéo 2D : Labyrinthe » ?<br>12 questions pour vérifier que tu es prêt à programmer.</p></section><section class="panel" id="quiz"><div class="meta"><span id="counter">Question 1 / 12</span><span id="points">0 point</span></div><div class="progress"><div class="bar" id="bar"></div></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden"></div><button class="btn" id="next" disabled>Valider ma réponse</button></section><section class="panel hidden" id="results"><span class="tag">MISSION TERMINÉE</span><h2>Ton bilan</h2><div class="score" id="score"></div><p id="message"></p><h3>À revoir dans le cahier des charges</h3><div id="review"></div><button class="btn" onclick="restart()">↻ Recommencer le quiz</button></section><footer>TECHNOLOGIE · PROJET LABYRINTHE · 4e</footer></main><script>
-const questions=[
-{q:"Quelle est la mission principale du projet ?",a:["Créer une animation de présentation","Créer un jeu vidéo 2D de labyrinthe jouable","Reproduire exactement un jeu connu","Programmer un robot qui suit une ligne"],c:1,e:"Le projet consiste à concevoir en binôme un jeu vidéo 2D original de labyrinthe dans Scratch.",r:"Objectif du projet"},
-{q:"Quels écrans doivent obligatoirement apparaître dans le jeu ?",a:["Accueil, règles, jeu, gagné, perdu et crédits","Un seul écran de jeu","Accueil, boutique et classement uniquement","Un écran par niveau, sans écran de fin"],c:0,e:"Les six écrans attendus sont : accueil, règles, jeu, fin gagné, fin perdu et crédits.",r:"Écrans du jeu"},
-{q:"Comment le joueur doit-il déplacer son personnage ?",a:["Avec la souris","Avec les touches ZQSD uniquement","Avec les quatre flèches du clavier","Le personnage se déplace automatiquement"],c:2,e:"Le personnage est contrôlé à l'aide des quatre flèches du clavier.",r:"Commandes"},
-{q:"Que se passe-t-il lorsque le personnage touche un mur ?",a:["Il perd une vie","Il est bloqué par le mur, sans perdre de point ni de vie","Le jeu s'arrête immédiatement","Il traverse le mur"],c:1,e:"Les murs doivent bloquer le personnage. Une collision ne retire ni point ni vie.",r:"Gestion des collisions"},
-{q:"Quel choix peux-tu faire pour mesurer le temps de jeu ?",a:["Un chronomètre progressif ou un compte à rebours","Uniquement une horloge réelle","Aucun affichage du temps","Un chronomètre qui continue après la fin"],c:0,e:"Les deux modes sont possibles : chronomètre qui augmente ou compte à rebours.",r:"Chronométrage"},
-{q:"Où faut-il préciser le mode et la durée du chronométrage ?",a:["Dans les crédits","Dans les règles du jeu","Uniquement dans le code Scratch","Sur la page d'accueil du collège"],c:1,e:"Le mode choisi et la durée autorisée doivent être indiqués dans les règles du jeu.",r:"Règles du jeu"},
-{q:"Quelle condition permet de gagner ?",a:["Toucher un mur dix fois","Atteindre la sortie avant la fin du temps autorisé","Attendre la fin du chronomètre","Trouver tous les lutins"],c:1,e:"Le joueur gagne s'il atteint la sortie avant que le temps autorisé soit écoulé.",r:"Conditions de victoire et défaite"},
-{q:"Que doit-il se passer si le temps est écoulé avant d'atteindre la sortie ?",a:["Le joueur gagne quand même","Le personnage revient au départ sans message","Le joueur perd et l'écran de fin perdu apparaît","Le jeu continue indéfiniment"],c:2,e:"Si le temps est écoulé avant d'atteindre la sortie, le joueur perd.",r:"Conditions de victoire et défaite"},
-{q:"Lorsqu'on relance une partie, que faut-il réinitialiser ?",a:["Seulement la musique","Le personnage, le chronométrage et les variables nécessaires","Uniquement le décor","Rien : la partie reprend au même endroit"],c:1,e:"Une nouvelle partie doit repartir correctement : position du personnage, temps et variables sont réinitialisés.",r:"Rejouer / nouvelle partie"},
-{q:"Peut-on utiliser n'importe quelle image ou musique trouvée sur Internet ?",a:["Oui, tout ce qui est en ligne est libre","Oui, si on ne la modifie pas","Non : il faut une licence autorisant l'utilisation et citer les sources dans les crédits","Non, aucune image ni musique n'est autorisée"],c:2,e:"Les ressources doivent être utilisables selon leur licence. Leur source doit être mentionnée dans les crédits.",r:"Droits d'utilisation des ressources"},
-{q:"Les vies, bonus, objets et niveaux supplémentaires sont…",a:["Obligatoires avant de commencer le jeu","Des améliorations facultatives, après les fonctions obligatoires","Interdits dans le projet","À réaliser uniquement si le jeu ne fonctionne pas"],c:1,e:"Ces éléments sont des extensions possibles. Il faut d'abord réaliser et tester toutes les fonctions obligatoires.",r:"Améliorations facultatives"},
-{q:"À quoi sert la phase de tests et de corrections ?",a:["À vérifier le fonctionnement du jeu et corriger les problèmes","À choisir le nom du groupe uniquement","À remplacer le cahier des charges","À ajouter des décorations sans vérifier le jeu"],c:0,e:"Les tests permettent de vérifier chaque fonction attendue, de repérer les erreurs et de les corriger.",r:"Organisation et validation"}
-];let index=0,score=0,choice=null,answered=false,wrong=[];const $=id=>document.getElementById(id);
-function render(){const q=questions[index];choice=null;answered=false;$('counter').textContent=`Question ${index+1} / ${questions.length}`;$('points').textContent=`${score} point${score>1?'s':''}`;$('bar').style.width=`${index/questions.length*100}%`;$('question').textContent=q.q;$('answers').innerHTML='';$('feedback').classList.add('hidden');$('next').disabled=true;$('next').textContent='Valider ma réponse';q.a.forEach((v,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>select(i);$('answers').appendChild(b)});}
-function select(i){if(answered)return;choice=i;[...$('answers').children].forEach((b,j)=>b.classList.toggle('selected',j===i));$('next').disabled=false;}
-$('next').onclick=()=>{if(!answered){if(choice===null)return;answered=true;const q=questions[index],ok=choice===q.c;if(ok)score++;else wrong.push(q.r);[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');else if(j===choice)b.classList.add('wrong')});$('feedback').classList.remove('hidden');$('feedback').innerHTML=ok?`<strong>✓ Bonne réponse !</strong><br>${q.e}`:`<strong style="color:var(--pink)">✕ Pas tout à fait.</strong><br>${q.e}<br><span class="muted">À relire : ${q.r}.</span>`;$('next').textContent=index===questions.length-1?'Voir mon résultat':'Question suivante';$('points').textContent=`${score} point${score>1?'s':''}`;}else{index++;if(index<questions.length)render();else finish();}};
-function finish(){$('quiz').classList.add('hidden');$('results').classList.remove('hidden');$('bar').style.width='100%';$('score').textContent=`${score} / ${questions.length}`;$('message').textContent=score===12?'Excellent ! Tu maîtrises le cahier des charges.':score>=9?'Très bon travail ! Relis les quelques points oubliés.':score>=6?'Tu as compris une partie des consignes, mais plusieurs points sont à revoir.':'Reprends le cahier des charges attentivement avant de commencer à programmer.';$('review').innerHTML=wrong.length?[...new Set(wrong)].map(x=>`<div class="resultitem">▸ ${x}</div>`).join(''):'Tout est juste : aucune rubrique à revoir !';}function restart(){index=0;score=0;choice=null;wrong=[];$('results').classList.add('hidden');$('quiz').classList.remove('hidden');render();}render();
-</script></body></html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Labyrinthe — Quiz du cahier des charges</title>
+<style>
+:root{
+  --night:#101a3a;--navy:#1b2b59;--blue:#2456a6;--cyan:#39d5ff;
+  --purple:#8965ff;--green:#42d987;--orange:#ffad45;--cream:#fff8e9;
+  --ink:#17213c;--muted:#64708c;--line:#dce5f4;--red:#ed6474;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+ radial-gradient(circle at 12% 10%,#233d79 0 2px,transparent 3px),
+ radial-gradient(circle at 80% 18%,#28467d 0 2px,transparent 3px),
+ linear-gradient(145deg,#0b1430,#182a57 58%,#101a3a);
+ background-size:34px 34px,48px 48px,auto;
+ color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;padding:24px 14px 40px}
+.wrap{max-width:850px;margin:auto}
+.hero{border:2px solid var(--cyan);border-radius:20px;padding:22px 24px;background:linear-gradient(120deg,#172956ee,#30205fee);box-shadow:0 10px 35px #0006;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-25px;top:-42px;width:180px;height:180px;border:18px solid #39d5ff22;border-radius:28px;transform:rotate(35deg)}
+.kicker{color:var(--cyan);font-size:.78rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.04;margin:8px 0;color:white;text-shadow:3px 3px 0 #4931a4}
+.subtitle{color:#e4ecff;margin:8px 0 0;max-width:620px}
+.mascot{font-size:3.3rem;float:right;margin:4px 12px 0 18px;filter:drop-shadow(3px 4px 0 #0005)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pill{background:#ffffff14;border:1px solid #ffffff35;border-radius:999px;padding:6px 11px;font-size:.78rem;font-weight:750}
+.panel{background:var(--cream);color:var(--ink);border-radius:18px;margin-top:18px;padding:clamp(17px,4vw,28px);box-shadow:0 12px 28px #0005}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;font-weight:800}
+.progress{height:10px;background:#e6eaf3;border-radius:99px;overflow:hidden;margin:12px 0 22px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .25s}
+.tag{display:inline-flex;align-items:center;gap:7px;background:#e9f6ff;color:#14547b;padding:6px 10px;border-radius:9px;font-size:.75rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.question{font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.25;margin:14px 0 18px;font-weight:850}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:13px;background:white;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;transition:.15s}
+.choice:hover{border-color:var(--purple);transform:translateY(-1px);background:#faf8ff}
+.choice:disabled{cursor:default;transform:none}
+.letter{flex:0 0 29px;height:29px;border-radius:9px;background:#edf1fb;display:grid;place-items:center;color:#394a76;font-weight:900}
+.choice.correct{border-color:#2aa968;background:#edfff5}
+.choice.correct .letter{background:#2aa968;color:white}
+.choice.wrong{border-color:var(--red);background:#fff0f1}
+.choice.wrong .letter{background:var(--red);color:white}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:12px;line-height:1.45;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#e8fff1;border:1px solid #8ad9ad}
+.feedback.bad{background:#fff2e5;border:1px solid #ffc47d}
+.feedback strong{display:block;margin-bottom:3px}
+.controls{display:flex;justify-content:space-between;gap:10px;margin-top:20px;align-items:center}
+button.primary{border:0;border-radius:11px;padding:12px 20px;background:linear-gradient(100deg,#694be5,#3d62c9);color:white;font-weight:900;font-size:.95rem;cursor:pointer;box-shadow:0 4px 0 #35288d}
+button.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.note{font-size:.82rem;color:var(--muted);margin:14px 0 0}
+.result{text-align:center;display:none}
+.result.show{display:block}
+.score{font-size:3.2rem;font-weight:950;color:#4e43c4;margin:8px}
+.result h2{margin:8px 0}
+.review{margin:18px 0 0;text-align:left}
+.review li{margin:8px 0;line-height:1.4}
+.footer{text-align:center;color:#c2d0f0;font-size:.76rem;margin:16px 0}
+.hidden{display:none!important}
+@media(max-width:520px){.hero{padding:18px}.mascot{font-size:2.6rem}.controls{align-items:stretch}.controls button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="mascot" aria-hidden="true">🕹️</div>
+    <div class="kicker">Studio de développement • Technologie 4e</div>
+    <h1>MISSION<br>LABYRINTHE 2D</h1>
+    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds aux 12 questions pour prouver que tu connais les règles de la mission !</p>
+    <div class="meta"><span class="pill">👥 Travail en binôme</span><span class="pill">💻 Scratch</span><span class="pill">⏱️ 12 questions</span></div>
+  </header>
+
+  <main class="panel" id="quizPanel">
+    <div class="topline"><span id="counter">QUESTION 1 / 12</span><span id="points">⭐ 0 point</span></div>
+    <div class="progress"><div class="bar" id="progress"></div></div>
+    <div id="questionArea">
+      <span class="tag" id="category">🎮 Mission</span>
+      <div class="question" id="question"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="controls">
+        <span class="note" id="hint">💡 Un doute ? Retourne consulter le cahier des charges.</span>
+        <button class="primary" id="next" disabled>Valider la réponse</button>
+      </div>
+    </div>
+    <div class="result" id="result">
+      <div style="font-size:3rem">🏆</div>
+      <h2>Mission terminée !</h2>
+      <div class="score" id="finalScore">0 / 12</div>
+      <p id="resultText"></p>
+      <ul class="review" id="review"></ul>
+      <button class="primary" id="restart">↻ Refaire le quiz</button>
+    </div>
+  </main>
+  <div class="footer">📘 Le document de référence reste le cahier des charges : cherche les réponses, ne devine pas au hasard !</div>
+</div>
+<script>
+const questions = [
+ {cat:"🧭 La mission",q:"Quel est l'objectif principal du jeu à réaliser ?",a:[
+ "Construire un jeu de plateforme avec plusieurs personnages.",
+ "Guider un personnage dans un labyrinthe jusqu'à la sortie.",
+ "Faire disparaître tous les murs du labyrinthe.",
+ "Arriver au meilleur score en ramassant des objets."
+ ],ok:1,why:"La mission consiste à créer un jeu vidéo 2D dans lequel le joueur guide un personnage à travers un labyrinthe jusqu'à la sortie.",ref:"Cahier des charges, §01 — Votre mission."},
+ {cat:"🖥️ Les écrans",q:"Quel écran doit notamment présenter le but, les commandes et les conditions de victoire et de défaite ?",a:[
+ "L'écran d'accueil.",
+ "L'écran des crédits.",
+ "L'écran des règles.",
+ "L'écran « Gagné »."
+ ],ok:2,why:"L'écran des règles doit expliquer le but du jeu, les commandes, les conditions de victoire et de défaite, ainsi que le mode et la durée du chronométrage.",ref:"§02 — Les écrans obligatoires."},
+ {cat:"🎮 Les commandes",q:"Avec quelles commandes le personnage principal doit-il obligatoirement être contrôlé ?",a:[
+ "Avec les quatre touches directionnelles du clavier.",
+ "Avec la souris uniquement.",
+ "Avec les touches A, Z, E et R.",
+ "Automatiquement, sans intervention du joueur."
+ ],ok:0,why:"Le cahier des charges impose les quatre touches directionnelles : haut, bas, gauche et droite.",ref:"§03 — Le personnage et ses déplacements."},
+ {cat:"🧱 Les collisions",q:"Le personnage touche un mur. Que doit-il se passer ?",a:[
+ "Il perd une vie, puis continue.",
+ "Il perd des points et recule.",
+ "Il traverse le mur si le joueur insiste.",
+ "Le mur bloque le personnage ; aucun point ni aucune vie ne sont retirés."
+ ],ok:3,why:"Les murs doivent bloquer le personnage. Le déplacement est annulé ou corrigé. Une collision ne retire ni point ni vie.",ref:"§03 — Règle de collision obligatoire."},
+ {cat:"⏱️ Le chronométrage",q:"Quels sont les deux modes de chronométrage autorisés ?",a:[
+ "Un chronomètre progressif ou un compte à rebours.",
+ "Un chronomètre caché ou un chronomètre visible.",
+ "Un temps choisi par le joueur ou un temps illimité.",
+ "Un compte à rebours ou un nombre de vies."
+ ],ok:0,why:"Le mode A est un chronomètre qui augmente depuis le début ; le mode B est un compte à rebours qui diminue depuis une valeur initiale.",ref:"§04 — Le chronométrage."},
+ {cat:"📋 Les règles",q:"Où faut-il annoncer le mode choisi et la durée du chronométrage ?",a:[
+ "Uniquement dans les crédits.",
+ "Dans les règles du jeu, avant le début de la partie.",
+ "Seulement à l'écran « Perdu ».",
+ "Il n'est pas nécessaire de les annoncer."
+ ],ok:1,why:"Le mode et la durée du chronométrage doivent être annoncés dans les règles du jeu, accessibles avant le début de la partie.",ref:"§02 et §04 — Écrans obligatoires et chronométrage."},
+ {cat:"🏁 Victoire / défaite",q:"Dans quelle situation le joueur gagne-t-il ?",a:[
+ "Dès qu'il touche un mur.",
+ "Quand le chronomètre commence.",
+ "Lorsqu'il atteint la sortie avant la fin du temps autorisé.",
+ "Lorsqu'il termine tous les écrans du jeu."
+ ],ok:2,why:"La victoire est déclenchée si le personnage atteint la sortie avant la fin du temps autorisé. Sinon, le joueur perd lorsque le temps est écoulé.",ref:"§05 — Conditions de victoire et de défaite."},
+ {cat:"🔄 Nouvelle partie",q:"Le joueur choisit de recommencer. Quelle remise à zéro est nécessaire ?",a:[
+ "Seul le décor doit être rechargé.",
+ "Le personnage revient au départ, le temps et les variables retrouvent leurs valeurs initiales.",
+ "Le personnage garde sa position et le temps continue.",
+ "Le joueur doit fermer Scratch et relancer le projet."
+ ],ok:1,why:"Une nouvelle partie doit replacer le personnage au départ, réinitialiser le chronométrage et remettre les variables à leurs valeurs de départ.",ref:"§06 — Recommencer une partie."},
+ {cat:"🎨 Ressources",q:"Tu utilises une image trouvée sur Internet. Quelle règle dois-tu respecter ?",a:[
+ "Toutes les images trouvées sur Internet sont utilisables librement.",
+ "Il suffit de citer le moteur de recherche.",
+ "Tu peux l'utiliser sans condition si elle est modifiée.",
+ "Elle doit être libre de droits ou sous licence autorisant son utilisation, et sa source doit figurer dans les crédits."
+ ],ok:3,why:"Les images, sons et musiques doivent être libres de droits ou utilisés avec une licence qui l'autorise. Les sources doivent être indiquées dans la page « Crédits ».",ref:"§02 et §07 — Écrans obligatoires et contraintes de réalisation."},
+ {cat:"✨ Améliorations",q:"À quel moment peux-tu ajouter des vies, un score ou plusieurs niveaux ?",a:[
+ "Avant même que le personnage puisse se déplacer.",
+ "Uniquement si le jeu n'a pas d'écran de fin.",
+ "Après avoir réalisé et vérifié toutes les fonctions obligatoires.",
+ "Ces améliorations sont obligatoires pour tous les jeux."
+ ],ok:2,why:"Les améliorations sont facultatives. Elles ne doivent être ajoutées qu'une fois toutes les fonctions obligatoires réalisées et vérifiées.",ref:"§08 — Améliorations facultatives."},
+ {cat:"🗓️ Organisation",q:"Après avoir imaginé le jeu et réalisé son scénario, quelle étape vient ensuite dans l'organisation proposée ?",a:[
+ "Décrire le fonctionnement avec un algorithme.",
+ "Présenter immédiatement le jeu à la classe.",
+ "Créer les crédits définitifs.",
+ "Ajouter les bonus et les malus."
+ ],ok:0,why:"L'ordre proposé est : analyser le cahier des charges, imaginer le jeu et réaliser le scénario, décrire le fonctionnement avec un algorithme, construire un planning, programmer, tester/corriger, puis présenter.",ref:"§09 — Organiser et suivre votre projet."},
+ {cat:"🧪 Tests et validation",q:"Qui peut tester votre jeu avant sa présentation finale ?",a:[
+ "Uniquement les deux élèves qui l'ont programmé.",
+ "Un autre binôme, afin de tester le jeu et aider à repérer les anomalies.",
+ "Personne : si le jeu démarre, il est forcément terminé.",
+ "Uniquement le professeur, sans que les élèves corrigent."
+ ],ok:1,why:"Le cahier des charges prévoit qu'un autre binôme pourra tester le jeu. Les anomalies constatées devront ensuite être corrigées.",ref:"§10 — Tester et valider votre jeu."}
+];
+
+let index=0,score=0,answered=false,missed=[];
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[index]; answered=false;
+ $("counter").textContent=`QUESTION ${index+1} / ${questions.length}`;
+ $("points").textContent=`⭐ ${score} ${score>1?"points":"point"}`;
+ $("progress").style.width=`${index/questions.length*100}%`;
+ $("category").textContent=q.cat;
+ $("question").textContent=q.q;
+ $("choices").innerHTML="";
+ $("feedback").className="feedback"; $("feedback").innerHTML="";
+ $("next").disabled=true; $("next").textContent="Valider la réponse";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button"); b.className="choice";
+  b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${answer}</span>`;
+  b.addEventListener("click",()=>select(i)); $("choices").appendChild(b);
+ });
+}
+function select(choice){
+ if(answered)return; answered=true;
+ const q=questions[index],buttons=[...$("choices").children],correct=choice===q.ok;
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.ok)b.classList.add("correct");if(i===choice&&!correct)b.classList.add("wrong")});
+ if(correct)score++; else missed.push({q:q.q,ref:q.ref});
+ $("points").textContent=`⭐ ${score} ${score>1?"points":"point"}`;
+ const f=$("feedback");f.className=`feedback show ${correct?"good":"bad"}`;
+ f.innerHTML=`<strong>${correct?"✅ Bonne réponse !":"🔎 Pas tout à fait… Retourne au cahier des charges."}</strong>${q.why}<br><small><b>Pour retrouver l'information :</b> ${q.ref}</small>`;
+ $("next").disabled=false;
+ $("next").textContent=index===questions.length-1?"Voir mon résultat":"Question suivante →";
+}
+function finish(){
+ $("questionArea").classList.add("hidden");$("result").classList.add("show");
+ $("progress").style.width="100%";$("counter").textContent="MISSION TERMINÉE";
+ $("finalScore").textContent=`${score} / ${questions.length}`;
+ let msg=score>=10?"Excellent travail ! Tu maîtrises l'essentiel du cahier des charges.":score>=7?"Bien joué ! Relis les points indiqués dans tes réponses incorrectes pour consolider tes connaissances.":"Il est temps de repartir en exploration : reprends le cahier des charges et cherche les sections indiquées dans le bilan.";
+ $("resultText").textContent=msg;
+ $("review").innerHTML=missed.length?`<b>À revoir dans le cahier des charges :</b>`+missed.map(x=>`<li>${x.ref}</li>`).join(""):"<li>Bravo : aucune réponse incorrecte. Tu peux passer à la conception de ton jeu !</li>";
+}
+$("next").addEventListener("click",()=>{if(!answered)return;if(index<questions.length-1){index++;render()}else finish()});
+$("restart").addEventListener("click",()=>{index=0;score=0;missed=[];$("questionArea").classList.remove("hidden");$("result").classList.remove("show");render()});
+render();
+</script>
+</body>
+</html>
