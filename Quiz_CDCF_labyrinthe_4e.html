@@ -12,11 +12,9 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:
- radial-gradient(circle at 12% 10%,#233d79 0 2px,transparent 3px),
- radial-gradient(circle at 80% 18%,#28467d 0 2px,transparent 3px),
  linear-gradient(145deg,#0b1430,#182a57 58%,#101a3a);
- background-size:34px 34px,48px 48px,auto;
- color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;padding:24px 14px 40px}
+ color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;padding:24px 14px 40px;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.34;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Crect width='420' height='420' fill='%230b1430'/%3E%3Cg fill='none' stroke='%2339d5ff' stroke-width='13' stroke-linecap='square' stroke-linejoin='miter' opacity='.42'%3E%3Cpath d='M0 65H125V0 M125 65V150H220V90H320V0 M220 150H65V235H0 M220 150V260H350V190H420 M65 235V350H160V420 M160 350H270V300H350V420 M350 190H285V250H220 M320 90H390V145H420 M125 150V205H175V260H125V300H65 M270 300V245H320'/%3E%3C/g%3E%3Cg fill='%2342d987' opacity='.38'%3E%3Ccircle cx='35' cy='35' r='5'/%3E%3Ccircle cx='385' cy='385' r='5'/%3E%3C/g%3E%3C/svg%3E");background-size:420px 420px;background-position:center center}
 .wrap{max-width:850px;margin:auto}
 .hero{border:2px solid var(--cyan);border-radius:20px;padding:22px 24px;background:linear-gradient(120deg,#172956ee,#30205fee);box-shadow:0 10px 35px #0006;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-25px;top:-42px;width:180px;height:180px;border:18px solid #39d5ff22;border-radius:28px;transform:rotate(35deg)}
