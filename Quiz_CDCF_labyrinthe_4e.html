@@ -65,7 +65,7 @@ button.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
     <div class="mascot" aria-hidden="true">🕹️</div>
     <div class="kicker">Studio de développement • Technologie 4e</div>
     <h1>MISSION<br>LABYRINTHE 2D</h1>
-    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds à 12 questions tirées au sort pour prouver que tu connais les règles de la mission !</p>
+    <p class="subtitle">As-tu vraiment lu le cahier des charges ? Réponds à 12 questions : les 8 premières suivent l'ordre logique du cahier des charges, puis 4 questions complémentaires sont tirées au sort.</p>
     <div class="meta"><span class="pill">👥 Travail en binôme</span><span class="pill">💻 Scratch</span><span class="pill">⏱️ 12 questions</span></div>
   </header>
 
@@ -119,7 +119,7 @@ const extraQuestions = [
  {cat:"🤝 Travail en binôme",q:"Quelle organisation est la plus efficace pour travailler à deux ?",a:["Un seul élève réalise tout le projet sans expliquer à l'autre.","Les deux élèves attendent que le professeur donne chaque instruction.","Les deux élèves se répartissent certaines tâches, échangent et vérifient ensemble le résultat.","Chacun crée un jeu différent sans mise en commun."],ok:2,why:"Le travail en binôme suppose une répartition réfléchie des tâches, de la communication et une vérification commune du jeu.",ref:"§09 — Organiser et suivre votre projet."}
 ];
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function buildQuiz(){return shuffle([...coreQuestions,...shuffle(extraQuestions).slice(0,4)]);}
+function buildQuiz(){return [...coreQuestions,...shuffle(extraQuestions).slice(0,4)];}
 let questions = buildQuiz();
 
 let index=0,score=0,answered=false,missed=[];
