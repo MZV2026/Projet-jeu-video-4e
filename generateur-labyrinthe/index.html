@@ -17,9 +17,10 @@ input[type=number],select{width:100%;background:#0b1930;color:var(--text);border
 button{border:1px solid #52789b;border-radius:10px;padding:10px 13px;background:#18385b;color:white;font-weight:650;cursor:pointer}
 button:hover{filter:brightness(1.18)}button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions .primary{grid-column:1/-1}
-.stage-options{margin:0 0 2px;padding:12px 14px;border:1px solid #315274;border-radius:12px;background:#0b1930}
-.stage-options .title{margin:5px 0;font-weight:600}
-.stage-options input{margin-right:7px}
+.stage-options{margin:0 0 2px;padding:12px 14px;border:1px solid #315274;border-radius:12px;background:#0b1930;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:8px}
+.stage-options .title{margin:0;font-weight:600;display:flex;align-items:flex-start;gap:7px;min-width:0}
+.stage-options input{margin:4px 0 0;flex:0 0 auto}
+.stage-options .note{grid-column:1/-1;margin-top:2px}
 .note{font-size:12px;color:var(--muted);margin-top:8px}.stage{min-width:0;display:flex;flex-direction:column;gap:12px}
 .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-head h2{margin:0}
 .canvas-wrap{background:#081326;border:1px solid #34516e;border-radius:12px;padding:12px;overflow:auto;text-align:center;min-height:320px;display:grid;place-items:center}
