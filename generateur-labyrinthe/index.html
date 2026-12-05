@@ -122,8 +122,8 @@ function exportSVG(){
  if(include&&path.length){const points=path.map(i=>`${(i%W+.5)*cellW},${(Math.floor(i/W)+.5)*cellH}`).join(' ');svg.push(`<polyline points="${points}" fill="none" stroke="#e44769" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)}
  if($('showStart').checked)svg.push(`<circle cx="${cellW/2}" cy="${cellH/2}" r="${Math.min(cellW,cellH)*.28}" fill="${sc}"/>`);
  if($('showExit').checked)svg.push(`<circle cx="${(W-.5)*cellW}" cy="${(H-.5)*cellH}" r="${Math.min(cellW,cellH)*.28}" fill="${ec}"/>`);
- let lines=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;if(c.walls&1)lines.push(`M ${px} ${py} H ${px+cellW}`);if(c.walls&8)lines.push(`M ${px} ${py} V ${py+cellH}`);if(x===W-1&&(c.walls&2))lines.push(`M ${px+cellW} ${py} V ${py+cellH}`);if(y===H-1&&(c.walls&4))lines.push(`M ${px} ${py+cellH} H ${px+cellW}`)}
- svg.push(`<path d="${lines.join(' ')}" fill="none" stroke="${wc}" stroke-width="${wall}" stroke-linecap="square"/>`,'</svg>');
+ let wallNumber=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;const addWall=d=>{wallNumber++;svg.push(`<path id="mur-${wallNumber}" d="${d}" fill="none" stroke="${wc}" stroke-width="${wall}" stroke-linecap="square"/>`)};if(c.walls&1)addWall(`M ${px} ${py} H ${px+cellW}`);if(c.walls&8)addWall(`M ${px} ${py} V ${py+cellH}`);if(x===W-1&&(c.walls&2))addWall(`M ${px+cellW} ${py} V ${py+cellH}`);if(y===H-1&&(c.walls&4))addWall(`M ${px} ${py+cellH} H ${px+cellW}`)}
+ svg.push('</svg>');
  download(new Blob([svg.join('\\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
  $('message').textContent=include?'SVG exporté avec le chemin solution.':'SVG exporté sans le chemin solution.';
 }
