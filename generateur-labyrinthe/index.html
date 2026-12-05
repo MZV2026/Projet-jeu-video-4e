@@ -17,6 +17,9 @@ input[type=number],select{width:100%;background:#0b1930;color:var(--text);border
 button{border:1px solid #52789b;border-radius:10px;padding:10px 13px;background:#18385b;color:white;font-weight:650;cursor:pointer}
 button:hover{filter:brightness(1.18)}button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions .primary{grid-column:1/-1}
+.stage-options{margin:0 0 2px;padding:12px 14px;border:1px solid #315274;border-radius:12px;background:#0b1930}
+.stage-options .title{margin:5px 0;font-weight:600}
+.stage-options input{margin-right:7px}
 .note{font-size:12px;color:var(--muted);margin-top:8px}.stage{min-width:0;display:flex;flex-direction:column;gap:12px}
 .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-head h2{margin:0}
 .canvas-wrap{background:#081326;border:1px solid #34516e;border-radius:12px;padding:12px;overflow:auto;text-align:center;min-height:320px;display:grid;place-items:center}
@@ -50,6 +53,14 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <section class="stage">
 <div class="stage-head"><h2>Ton labyrinthe</h2><span class="status" id="stats">15 × 11 cases · format Scratch 480 × 360 px</span></div>
 <div class="canvas-wrap"><canvas id="maze" width="510" height="382"></canvas></div>
+<div class="group stage-options">
+<label class="title"><input id="showSolution" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Afficher le chemin solution dans l’aperçu</label>
+<label class="title"><input id="includeSolutionPng" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le PNG</label>
+<label class="title"><input id="includeSolutionSvg" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le SVG</label>
+<label class="title"><input id="showStart" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Matérialiser le départ en couleur</label>
+<label class="title"><input id="showExit" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Matérialiser la sortie en couleur</label>
+<div class="note">Les options de départ et de sortie s’appliquent à l’aperçu et aux deux exports.</div>
+</div>
 <div class="actions">
 <button class="primary" id="generate">↻ Générer un nouveau labyrinthe</button>
 <button id="png">Exporter PNG</button><button id="svg">Exporter SVG</button>
@@ -92,12 +103,12 @@ function findPath(){
 }
 function render(forceSolution){
  const bg=$('bg').value,wc=$('wall').value,fc=$('floor').value,sc=$('start').value,ec=$('exit').value;
- const show=false;
+ const show=$('showSolution').checked;
  canvas.width=STAGE_W;canvas.height=STAGE_H;ctx.fillStyle=bg;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  ctx.fillStyle=fc;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  if(show&&path.length){ctx.strokeStyle='#e44769';ctx.lineWidth=Math.max(2,Math.min(cellW,cellH)*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((v,i)=>{const x=(v%W+.5)*cellW,y=(Math.floor(v/W)+.5)*cellH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
- ctx.fillStyle=sc;ctx.beginPath();ctx.arc(cellW/2,cellH/2,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=ec;ctx.beginPath();ctx.arc((W-.5)*cellW,(H-.5)*cellH,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill();
+ if($('showStart').checked){ctx.fillStyle=sc;ctx.beginPath();ctx.arc(cellW/2,cellH/2,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill()}
+ if($('showExit').checked){ctx.fillStyle=ec;ctx.beginPath();ctx.arc((W-.5)*cellW,(H-.5)*cellH,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill()}
  ctx.strokeStyle=wc;ctx.lineWidth=wall;ctx.lineCap='square';ctx.beginPath();
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;if(c.walls&1){ctx.moveTo(px,py);ctx.lineTo(px+cellW,py)}if(c.walls&8){ctx.moveTo(px,py);ctx.lineTo(px,py+cellH)}if(x===W-1&&(c.walls&2)){ctx.moveTo(px+cellW,py);ctx.lineTo(px+cellW,py+cellH)}if(y===H-1&&(c.walls&4)){ctx.moveTo(px,py+cellH);ctx.lineTo(px+cellW,py+cellH)}}
  ctx.stroke();
@@ -105,10 +116,11 @@ function render(forceSolution){
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportSVG(){
  const bg=$('bg').value,fc=$('floor').value,wc=$('wall').value,sc=$('start').value,ec=$('exit').value;
- const include=false,stroke=Math.max(2,Math.min(cellW,cellH)*.17);
+ const include=$('includeSolutionSvg').checked,stroke=Math.max(2,Math.min(cellW,cellH)*.17);
  let svg=[`<svg xmlns="http://www.w3.org/2000/svg" width="${STAGE_W}" height="${STAGE_H}" viewBox="0 0 ${STAGE_W} ${STAGE_H}">`,`<rect width="100%" height="100%" fill="${bg}"/>`,`<rect width="100%" height="100%" fill="${fc}"/>`];
  if(include&&path.length){const points=path.map(i=>`${(i%W+.5)*cellW},${(Math.floor(i/W)+.5)*cellH}`).join(' ');svg.push(`<polyline points="${points}" fill="none" stroke="#e44769" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)}
- svg.push(`<circle cx="${cellW/2}" cy="${cellH/2}" r="${Math.min(cellW,cellH)*.28}" fill="${sc}"/>`,`<circle cx="${(W-.5)*cellW}" cy="${(H-.5)*cellH}" r="${Math.min(cellW,cellH)*.28}" fill="${ec}"/>`);
+ if($('showStart').checked)svg.push(`<circle cx="${cellW/2}" cy="${cellH/2}" r="${Math.min(cellW,cellH)*.28}" fill="${sc}"/>`);
+ if($('showExit').checked)svg.push(`<circle cx="${(W-.5)*cellW}" cy="${(H-.5)*cellH}" r="${Math.min(cellW,cellH)*.28}" fill="${ec}"/>`);
  let lines=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;if(c.walls&1)lines.push(`M ${px} ${py} H ${px+cellW}`);if(c.walls&8)lines.push(`M ${px} ${py} V ${py+cellH}`);if(x===W-1&&(c.walls&2))lines.push(`M ${px+cellW} ${py} V ${py+cellH}`);if(y===H-1&&(c.walls&4))lines.push(`M ${px} ${py+cellH} H ${px+cellW}`)}
  svg.push(`<path d="${lines.join(' ')}" fill="none" stroke="${wc}" stroke-width="${wall}" stroke-linecap="square"/>`,'</svg>');
  download(new Blob([svg.join('\\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
@@ -116,10 +128,10 @@ function exportSVG(){
 }
 
 $('generate').onclick=generate;
-$('png').onclick=()=>{const include=false;render(false);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
+$('png').onclick=()=>{const include=$('includeSolutionPng').checked;render(include);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
 $('svg').onclick=exportSVG;$('print').onclick=()=>window.print();
 ['width','height','wallSize'].forEach(id=>$(id).addEventListener('input',setLabels));
-['bg','wall','floor','start','exit'].forEach(id=>$(id).addEventListener('input',()=>render()));
+['bg','wall','floor','start','exit','showSolution','showStart','showExit'].forEach(id=>$(id).addEventListener('input',()=>render()));
 $('difficulty').addEventListener('change',generate);
 generate();
 })();
