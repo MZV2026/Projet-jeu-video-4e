@@ -45,21 +45,21 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <div class="group"><label class="title" for="wallSize">Épaisseur des murs <span class="value" id="wallSizeVal">5 px</span></label><input id="wallSize" type="range" min="2" max="10" value="5"></div>
 
 <div class="group"><label class="title"><input id="showSolution" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Afficher le chemin solution dans l’aperçu</label><label class="title" style="margin-top:10px"><input id="includeSolutionPng" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le PNG</label><label class="title" style="margin-top:10px"><input id="includeSolutionSvg" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le SVG</label><div class="note">Par défaut, les exports PNG et SVG ne montrent pas le tracé de la solution, même s’il reste visible à l’écran.</div></div>
-<div class="actions">
-<button class="primary" id="generate">↻ Générer un nouveau labyrinthe</button>
-<button id="png">Exporter PNG</button><button id="svg">Exporter SVG</button>
-<button id="json">Exporter grille Scratch (JSON)</button><button id="print">Imprimer</button>
-</div>
 <p class="note">Format fixe : 480 × 360 pixels, soit exactement la scène Scratch 3. Le nombre de cases détermine automatiquement leur largeur et leur hauteur.</p>
 </aside>
 <section class="stage">
 <div class="stage-head"><h2>Ton labyrinthe</h2><span class="status" id="stats">15 × 11 cases · format Scratch 480 × 360 px</span></div>
 <div class="canvas-wrap"><canvas id="maze" width="510" height="382"></canvas></div>
+<div class="actions">
+<button class="primary" id="generate">↻ Générer un nouveau labyrinthe</button>
+<button id="png">Exporter PNG</button><button id="svg">Exporter SVG</button>
+<button id="print">Imprimer</button>
+</div>
 <div class="legend"><span><i class="dot" style="background:#39c878"></i>Départ</span><span><i class="dot" style="background:#ffb52e"></i>Arrivée</span><span><i class="dot" style="background:#36a9e1"></i>Murs</span><span><i class="dot" style="background:#e9edf5"></i>Solution</span></div>
 <div class="status" id="message" aria-live="polite">Labyrinthe prêt. Tu peux modifier les paramètres ou en générer un nouveau.</div>
 </section>
 </main>
-<footer>Outil indépendant de Mission Labyrinthe · Le SVG est un dessin vectoriel importable dans Scratch comme arrière-plan. Le JSON décrit séparément les murs de chaque case, le départ, l'arrivée et le chemin solution.</footer>
+<footer>Outil indépendant de Mission Labyrinthe · Le SVG est un dessin vectoriel importable dans Scratch comme arrière-plan.</footer>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('maze'),ctx=canvas.getContext('2d');
@@ -114,10 +114,10 @@ function exportSVG(){
  download(new Blob([svg.join('\\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
  $('message').textContent=include?'SVG exporté avec le chemin solution.':'SVG exporté sans le chemin solution.';
 }
-function exportJSON(){const data={format:'mission-labyrinthe-grid-v1',stage:{width:STAGE_W,height:STAGE_H},width:W,height:H,cellWidth:cellW,cellHeight:cellH,difficulty:$('difficulty').value,start:{x:0,y:0},exit:{x:W-1,y:H-1},cells:maze.map((c,i)=>({x:i%W,y:Math.floor(i/W),walls:{north:!!(c.walls&1),east:!!(c.walls&2),south:!!(c.walls&4),west:!!(c.walls&8)}})),solution:path.map(i=>({x:i%W,y:Math.floor(i/W)}))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'labyrinthe-scratch-'+W+'x'+H+'.json');$('message').textContent='Grille JSON exportée au format scène Scratch 3 (480 × 360 px).'}
+
 $('generate').onclick=generate;
 $('png').onclick=()=>{const include=$('includeSolutionPng').checked;render(include);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
-$('json').onclick=exportJSON;$('svg').onclick=exportSVG;$('print').onclick=()=>window.print();
+$('svg').onclick=exportSVG;$('print').onclick=()=>window.print();
 ['width','height','wallSize'].forEach(id=>$(id).addEventListener('input',setLabels));
 ['bg','wall','floor','start','exit','showSolution'].forEach(id=>$(id).addEventListener('input',()=>render()));
 $('difficulty').addEventListener('change',generate);
