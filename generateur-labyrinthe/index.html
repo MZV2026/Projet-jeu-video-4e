@@ -33,8 +33,8 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <main>
 <aside class="panel">
 <h2>Paramètres du labyrinthe</h2>
-<div class="group"><label class="title" for="width">Largeur <span class="value" id="widthVal">15 cases</span></label><input id="width" type="range" min="7" max="31" step="2" value="15"></div>
-<div class="group"><label class="title" for="height">Hauteur <span class="value" id="heightVal">11 cases</span></label><input id="height" type="range" min="7" max="25" step="2" value="11"></div>
+<div class="group"><label class="title" for="width">Largeur <span class="value" id="widthVal">20 cases</span></label><input id="width" type="range" min="10" max="30" step="1" value="20"></div>
+<div class="group"><label class="title" for="height">Hauteur <span class="value" id="heightVal">15 cases</span></label><input id="height" type="range" min="8" max="22" step="1" value="15"></div>
 <div class="group"><label class="title" for="difficulty">Difficulté</label><select id="difficulty"><option>Facile</option><option selected>Moyen</option><option>Difficile</option></select><div class="note">La difficulté agit sur le nombre d'impasses et de passages alternatifs.</div></div>
 <h2 style="margin-top:22px">Personnalisation graphique</h2>
 <div class="color-row"><label for="bg">Fond extérieur</label><input id="bg" type="color" value="#101d38"></div>
@@ -43,14 +43,14 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <div class="color-row"><label for="start">Départ</label><input id="start" type="color" value="#39c878"></div>
 <div class="color-row"><label for="exit">Arrivée</label><input id="exit" type="color" value="#ffb52e"></div>
 <div class="group"><label class="title" for="wallSize">Épaisseur des murs <span class="value" id="wallSizeVal">5 px</span></label><input id="wallSize" type="range" min="2" max="10" value="5"></div>
-<div class="group"><label class="title" for="cellSize">Taille des cases <span class="value" id="cellSizeVal">32 px</span></label><input id="cellSize" type="range" min="18" max="48" step="2" value="30"></div>
+
 <div class="group"><label class="title"><input id="showSolution" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Afficher le chemin solution dans l’aperçu</label><label class="title" style="margin-top:10px"><input id="includeSolutionPng" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le PNG</label><div class="note">Par défaut, le PNG est exporté sans le tracé de la solution, même si celui-ci reste visible à l’écran.</div></div>
 <div class="actions">
 <button class="primary" id="generate">↻ Générer un nouveau labyrinthe</button>
 <button id="png">Exporter PNG</button><button id="json">Exporter grille Scratch (JSON)</button>
 <button id="print">Imprimer</button>
 </div>
-<p class="note">Chaque génération crée un nouveau parcours avec un départ, une arrivée et un chemin vérifié.</p>
+<p class="note">Format fixe : 480 × 360 pixels, soit exactement la scène Scratch 3. Le nombre de cases détermine automatiquement leur largeur et leur hauteur.</p>
 </aside>
 <section class="stage">
 <div class="stage-head"><h2>Ton labyrinthe</h2><span class="status" id="stats">15 × 11 cases · format Scratch 480 × 360 px</span></div>
@@ -63,54 +63,52 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('maze'),ctx=canvas.getContext('2d');
-let maze=[],path=[],W=15,H=11,cell=32,wall=5;
+const STAGE_W=480,STAGE_H=360;
+let maze=[],path=[],W=20,H=15,cellW=24,cellH=24,wall=5;
 const dirs=[{dx:0,dy:-1,bit:1,opp:4},{dx:1,dy:0,bit:2,opp:8},{dx:0,dy:1,bit:4,opp:1},{dx:-1,dy:0,bit:8,opp:2}];
-function setLabels(){$('widthVal').textContent=$('width').value+' cases';$('heightVal').textContent=$('height').value+' cases';$('wallSizeVal').textContent=$('wallSize').value+' px';$('cellSizeVal').textContent=$('cellSize').value+' px'}
+function setLabels(){$('widthVal').textContent=$('width').value+' cases';$('heightVal').textContent=$('height').value+' cases';$('wallSizeVal').textContent=$('wallSize').value+' px'}
 function idx(x,y){return y*W+x}
 function neighbors(x,y){return dirs.map((d,i)=>({x:x+d.dx,y:y+d.dy,d,i})).filter(n=>n.x>=0&&n.x<W&&n.y>=0&&n.y<H)}
 function generate(){
- W=+$('width').value;H=+$('height').value;cell=+$('cellSize').value;wall=+$('wallSize').value;
+ W=+$('width').value;H=+$('height').value;cellW=STAGE_W/W;cellH=STAGE_H/H;wall=+$('wallSize').value;
  maze=Array.from({length:W*H},()=>({walls:15,visited:false}));
  const stack=[{x:0,y:0}];maze[0].visited=true;
  while(stack.length){const p=stack[stack.length-1],opts=neighbors(p.x,p.y).filter(n=>!maze[idx(n.x,n.y)].visited);
  if(!opts.length){stack.pop();continue}
  const n=opts[Math.floor(Math.random()*opts.length)];maze[idx(p.x,p.y)].walls&=~n.d.bit;maze[idx(n.x,n.y)].walls&=~n.d.opp;maze[idx(n.x,n.y)].visited=true;stack.push({x:n.x,y:n.y});
  }
- // Ouvre quelques impasses selon la difficulté pour créer des itinéraires alternatifs.
- const rate=$('difficulty').value==='Facile'?.28:$('difficulty').value==='Moyen'?.12:.025;
- const candidates=[];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(const n of neighbors(x,y))if((n.i===1||n.i===2)&& (maze[idx(x,y)].walls&n.d.bit))candidates.push({x,y,n});
+ const rate=$('difficulty').value==='Facile'?.28:$('difficulty').value==='Moyen'?.12:.025,candidates=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(const n of neighbors(x,y))if((n.i===1||n.i===2)&&(maze[idx(x,y)].walls&n.d.bit))candidates.push({x,y,n});
  for(const c of candidates.sort(()=>Math.random()-.5).slice(0,Math.round(candidates.length*rate))){maze[idx(c.x,c.y)].walls&=~c.n.d.bit;maze[idx(c.n.x,c.n.y)].walls&=~c.n.d.opp}
- // Entrée et sortie sur les bords.
  maze[0].walls&=~8;maze[idx(W-1,H-1)].walls&=~2;
- path=findPath();render();$('stats').textContent=W+' × '+H+' cases · '+path.length+' cases sur le chemin';$('message').textContent='Nouveau labyrinthe généré. Le chemin jusqu’à la sortie a été vérifié.';setLabels();
+ path=findPath();render();$('stats').textContent=W+' × '+H+' cases · '+STAGE_W+' × '+STAGE_H+' px · '+path.length+' cases sur le chemin';$('message').textContent='Nouveau labyrinthe généré. La sortie est accessible : le chemin a été vérifié.';setLabels();
 }
 function findPath(){
  const q=[0],prev=Array(W*H).fill(-1);prev[0]=0;
- while(q.length){const cur=q.shift();if(cur===W*H-1)break;const x=cur%W,y=Math.floor(cur/W);
- for(const n of neighbors(x,y)){if(!(maze[cur].walls&n.d.bit)){const ni=idx(n.x,n.y);if(prev[ni]===-1){prev[ni]=cur;q.push(ni)}}}}
+ for(let head=0;head<q.length;head++){const cur=q[head];if(cur===W*H-1)break;const x=cur%W,y=Math.floor(cur/W);
+ for(const n of neighbors(x,y))if(!(maze[cur].walls&n.d.bit)){const ni=idx(n.x,n.y);if(prev[ni]===-1){prev[ni]=cur;q.push(ni)}}}
  if(prev[W*H-1]===-1)return [];
  const p=[];let cur=W*H-1;while(cur!==0){p.push(cur);cur=prev[cur]}p.push(0);return p.reverse();
 }
-function render(){
+function render(forceSolution){
  const bg=$('bg').value,wc=$('wall').value,fc=$('floor').value,sc=$('start').value,ec=$('exit').value;
- const pad=15;canvas.width=W*cell+pad*2;canvas.height=H*cell+pad*2;ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle=fc;ctx.fillRect(pad,pad,W*cell,H*cell);
- const sol=$('solution').value==='show';
- if(sol&&path.length){ctx.strokeStyle='#e44769';ctx.lineWidth=Math.max(3,cell*.18);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((v,i)=>{const x=pad+(v%W+.5)*cell,y=pad+(Math.floor(v/W)+.5)*cell;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
- ctx.fillStyle=sc;ctx.beginPath();ctx.arc(pad+cell/2,pad+cell/2,cell*.28,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=ec;ctx.beginPath();ctx.arc(pad+(W-.5)*cell,pad+(H-.5)*cell,cell*.28,0,Math.PI*2);ctx.fill();
+ const show=typeof forceSolution==='boolean'?forceSolution:$('showSolution').checked;
+ canvas.width=STAGE_W;canvas.height=STAGE_H;ctx.fillStyle=bg;ctx.fillRect(0,0,STAGE_W,STAGE_H);
+ ctx.fillStyle=fc;ctx.fillRect(0,0,STAGE_W,STAGE_H);
+ if(show&&path.length){ctx.strokeStyle='#e44769';ctx.lineWidth=Math.max(2,Math.min(cellW,cellH)*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((v,i)=>{const x=(v%W+.5)*cellW,y=(Math.floor(v/W)+.5)*cellH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+ ctx.fillStyle=sc;ctx.beginPath();ctx.arc(cellW/2,cellH/2,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=ec;ctx.beginPath();ctx.arc((W-.5)*cellW,(H-.5)*cellH,Math.min(cellW,cellH)*.28,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=wc;ctx.lineWidth=wall;ctx.lineCap='square';ctx.beginPath();
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=pad+x*cell,py=pad+y*cell;if(c.walls&1){ctx.moveTo(px,py);ctx.lineTo(px+cell,py)}if(c.walls&8){ctx.moveTo(px,py);ctx.lineTo(px,py+cell)}if(x===W-1&&(c.walls&2)){ctx.moveTo(px+cell,py);ctx.lineTo(px+cell,py+cell)}if(y===H-1&&(c.walls&4)){ctx.moveTo(px,py+cell);ctx.lineTo(px+cell,py+cell)}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;if(c.walls&1){ctx.moveTo(px,py);ctx.lineTo(px+cellW,py)}if(c.walls&8){ctx.moveTo(px,py);ctx.lineTo(px,py+cellH)}if(x===W-1&&(c.walls&2)){ctx.moveTo(px+cellW,py);ctx.lineTo(px+cellW,py+cellH)}if(y===H-1&&(c.walls&4)){ctx.moveTo(px,py+cellH);ctx.lineTo(px+cellW,py+cellH)}}
  ctx.stroke();
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportJSON(){const data={format:'mission-labyrinthe-grid-v1',width:W,height:H,difficulty:$('difficulty').value,start:{x:0,y:0},exit:{x:W-1,y:H-1},cells:maze.map((c,i)=>({x:i%W,y:Math.floor(i/W),walls:{north:!!(c.walls&1),east:!!(c.walls&2),south:!!(c.walls&4),west:!!(c.walls&8)}})),solution:path.map(i=>({x:i%W,y:Math.floor(i/W)}))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'labyrinthe-'+W+'x'+H+'.json');$('message').textContent='Grille JSON exportée. Chaque case indique les quatre murs présents.'}
+function exportJSON(){const data={format:'mission-labyrinthe-grid-v1',stage:{width:STAGE_W,height:STAGE_H},width:W,height:H,cellWidth:cellW,cellHeight:cellH,difficulty:$('difficulty').value,start:{x:0,y:0},exit:{x:W-1,y:H-1},cells:maze.map((c,i)=>({x:i%W,y:Math.floor(i/W),walls:{north:!!(c.walls&1),east:!!(c.walls&2),south:!!(c.walls&4),west:!!(c.walls&8)}})),solution:path.map(i=>({x:i%W,y:Math.floor(i/W)}))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'labyrinthe-scratch-'+W+'x'+H+'.json');$('message').textContent='Grille JSON exportée au format scène Scratch 3 (480 × 360 px).'}
 $('generate').onclick=generate;
-$('png').onclick=()=>{const include=$('includeSolutionPng').checked;render(include);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-'+W+'x'+H+(include?'-avec-solution':'')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
+$('png').onclick=()=>{const include=$('includeSolutionPng').checked;render(include);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
 $('json').onclick=exportJSON;$('print').onclick=()=>window.print();
-['width','height','wallSize','cellSize'].forEach(id=>$(id).addEventListener('input',setLabels));
-['bg','wall','floor','start','exit','showSolution'].forEach(id=>$(id).addEventListener('input',render));
+['width','height','wallSize'].forEach(id=>$(id).addEventListener('input',setLabels));
+['bg','wall','floor','start','exit','showSolution'].forEach(id=>$(id).addEventListener('input',()=>render()));
 $('difficulty').addEventListener('change',generate);
 generate();
 })();
