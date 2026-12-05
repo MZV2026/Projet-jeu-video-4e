@@ -44,7 +44,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <div class="color-row"><label for="exit">Arrivée</label><input id="exit" type="color" value="#ffb52e"></div>
 <div class="group"><label class="title" for="wallSize">Épaisseur des murs <span class="value" id="wallSizeVal">5 px</span></label><input id="wallSize" type="range" min="2" max="10" value="5"></div>
 
-<div class="group"><label class="title"><input id="showSolution" type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Afficher le chemin solution dans l’aperçu</label><label class="title" style="margin-top:10px"><input id="includeSolutionPng" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le PNG</label><label class="title" style="margin-top:10px"><input id="includeSolutionSvg" type="checkbox" style="width:auto;accent-color:var(--accent)"> Inclure le chemin solution dans le SVG</label><div class="note">Par défaut, les exports PNG et SVG ne montrent pas le tracé de la solution, même s’il reste visible à l’écran.</div></div>
+
 <p class="note">Format fixe : 480 × 360 pixels, soit exactement la scène Scratch 3. Le nombre de cases détermine automatiquement leur largeur et leur hauteur.</p>
 </aside>
 <section class="stage">
@@ -92,7 +92,7 @@ function findPath(){
 }
 function render(forceSolution){
  const bg=$('bg').value,wc=$('wall').value,fc=$('floor').value,sc=$('start').value,ec=$('exit').value;
- const show=typeof forceSolution==='boolean'?forceSolution:$('showSolution').checked;
+ const show=false;
  canvas.width=STAGE_W;canvas.height=STAGE_H;ctx.fillStyle=bg;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  ctx.fillStyle=fc;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  if(show&&path.length){ctx.strokeStyle='#e44769';ctx.lineWidth=Math.max(2,Math.min(cellW,cellH)*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((v,i)=>{const x=(v%W+.5)*cellW,y=(Math.floor(v/W)+.5)*cellH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
@@ -105,7 +105,7 @@ function render(forceSolution){
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportSVG(){
  const bg=$('bg').value,fc=$('floor').value,wc=$('wall').value,sc=$('start').value,ec=$('exit').value;
- const include=$('includeSolutionSvg').checked,stroke=Math.max(2,Math.min(cellW,cellH)*.17);
+ const include=false,stroke=Math.max(2,Math.min(cellW,cellH)*.17);
  let svg=[`<svg xmlns="http://www.w3.org/2000/svg" width="${STAGE_W}" height="${STAGE_H}" viewBox="0 0 ${STAGE_W} ${STAGE_H}">`,`<rect width="100%" height="100%" fill="${bg}"/>`,`<rect width="100%" height="100%" fill="${fc}"/>`];
  if(include&&path.length){const points=path.map(i=>`${(i%W+.5)*cellW},${(Math.floor(i/W)+.5)*cellH}`).join(' ');svg.push(`<polyline points="${points}" fill="none" stroke="#e44769" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)}
  svg.push(`<circle cx="${cellW/2}" cy="${cellH/2}" r="${Math.min(cellW,cellH)*.28}" fill="${sc}"/>`,`<circle cx="${(W-.5)*cellW}" cy="${(H-.5)*cellH}" r="${Math.min(cellW,cellH)*.28}" fill="${ec}"/>`);
@@ -116,10 +116,10 @@ function exportSVG(){
 }
 
 $('generate').onclick=generate;
-$('png').onclick=()=>{const include=$('includeSolutionPng').checked;render(include);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
+$('png').onclick=()=>{const include=false;render(false);canvas.toBlob(b=>{if(b)download(b,'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.png');render();$('message').textContent=include?'PNG exporté avec le chemin solution.':'PNG exporté sans le chemin solution.'},'image/png')};
 $('svg').onclick=exportSVG;$('print').onclick=()=>window.print();
 ['width','height','wallSize'].forEach(id=>$(id).addEventListener('input',setLabels));
-['bg','wall','floor','start','exit','showSolution'].forEach(id=>$(id).addEventListener('input',()=>render()));
+['bg','wall','floor','start','exit'].forEach(id=>$(id).addEventListener('input',()=>render()));
 $('difficulty').addEventListener('change',generate);
 generate();
 })();
