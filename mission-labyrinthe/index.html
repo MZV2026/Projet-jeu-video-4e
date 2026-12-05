@@ -43,7 +43,7 @@
 <div class="field"><label>Code de classe</label><input id="classCode" placeholder="Code communiqué par le professeur" autocomplete="off"></div>
 <button class="btn" id="createProject">Créer notre projet</button>
 <p id="authMessage" class="muted" role="status" style="font-size:13px;margin-top:12px"></p>
-<hr style="border-color:#29486d;margin:18px 0"><button class="btn" id="teacherLogin">Accès enseignant</button>
+<hr style="border-color:#29486d;margin:18px 0"><button class="btn" id="teacherLogin">Connexion enseignant sécurisée →</button>
 </div>
 <div id="app" class="hidden">
 <div class="row between"><div><strong id="teamTitle">Équipe</strong><div class="muted" id="teamNames" style="font-size:13px"></div></div><div class="row"><span class="pill" id="completion">0 % terminé</span><span class="pill" id="taskCount">0 tâche</span></div></div>
@@ -57,9 +57,9 @@
 <section id="history" class="view hidden"><article class="card"><h3>🕘 Historique du projet</h3><p class="muted">Retrouve les changements effectués par ton binôme : ajout, déplacement, changement d'état et validations.</p><div id="historyList"></div></article></section>
 <section id="teacher" class="view hidden"><div class="grid"><article class="card span6"><h3>Validation des grandes étapes</h3><div id="teacherApprovals"></div></article><article class="card span6"><h3>Point rapide avec le professeur</h3><p class="muted">Tu fais le point oralement pendant ton passage. Le professeur peut noter ici le résultat de la validation, sans demander de compte rendu aux élèves.</p><div class="field"><label>Étape observée</label><select id="approvalStage"><option value="planning">Recensement des tâches et planning</option><option value="functions">Fonctions obligatoires opérationnelles</option><option value="final">Projet final</option></select></div><div class="field"><label>Décision</label><select id="approvalDecision"><option value="approved">Validée</option><option value="todo">À reprendre</option></select></div><div class="field"><label>Remarque courte (facultative)</label><input id="approvalNote" placeholder="Ex. : vérifier la remise à zéro du chrono"></div><button class="btn primary" id="saveApproval">Enregistrer la validation</button></article><article class="card span12"><h3>Planning soumis par le binôme</h3><div id="teacherPlanPreview"></div></article><article class="card span12"><h3>Contrôle du recensement</h3><div id="teacherAudit"></div></article></div></section>
 </div><div class="footer">MISSION LABYRINTHE 2D · Projet de technologie · 4e</div></div>
-<div id="teacherModal" class="modal hidden"><div class="modalbox"><h2>👩‍🏫 Accès enseignant</h2><p class="muted">Saisis le code enseignant pour afficher les validations.</p><div class="field"><label>Code enseignant</label><input id="teacherCode" type="password" placeholder="Code communiqué par l'enseignant" autocomplete="off"></div><div class="row"><button class="btn primary" id="teacherEnter">Entrer</button><button class="btn" id="teacherCancel">Annuler</button></div><p class="muted" style="font-size:11px">Prototype : le code est un verrou d'interface, pas une authentification sécurisée.</p></div></div>
+
 <script>
-const KEY='missionLabyrinthePrototypeV1',TEACHER='PROF-4E';
+const KEY='missionLabyrinthePrototypeV1';
 const SUPABASE_URL='https://qeokvyybzodkluwaikre.supabase.co';
 const SUPABASE_KEY='sb_publishable_B0w1YPP51Dw5vJDIAviN1A_tZxbOBLi';
 let authSession=null,saveTimer=null;
@@ -201,8 +201,8 @@ document.addEventListener('dragover',e=>{const target=dropElement(e);if(!target|
 document.addEventListener('drop',e=>{const target=dropElement(e);if(!target||draggedTaskId===null)return;e.preventDefault();e.stopPropagation();const id=draggedTaskId;draggedTaskId=null;document.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'));if(target.dataset.dropSession){moveTask(id,Number(target.dataset.dropSession));return}if(target.dataset.dropBefore)reorderTask(id,target.dataset.dropBefore)},true);
 document.addEventListener('dragend',()=>{draggedTaskId=null;document.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'))},true);
 $('switch').onclick=()=>{team='';teacher=false;authSession=null;clearTimeout(saveTimer);$('app').classList.add('hidden');$('login').classList.remove('hidden');clearLoginFields();setAuthMessage('')};
-$('teacherLogin').onclick=()=>$('teacherModal').classList.remove('hidden');$('teacherCancel').onclick=()=>$('teacherModal').classList.add('hidden');$('teacherEnter').onclick=()=>{if($('teacherCode').value!==TEACHER){alert('Code incorrect.');return}teacher=true;$('teacherModal').classList.add('hidden');$('app').classList.remove('hidden');$('login').classList.add('hidden');showTab('teacher')};
-function clearLoginFields(){['projectName','projectPassword','classCode','teacherCode'].forEach(id=>{const el=$(id);if(el)el.value=''});const p=$('projectPassword');if(p)p.type='password';const toggle=$('toggleProjectPassword');if(toggle){toggle.textContent='👁';toggle.setAttribute('aria-label','Afficher le mot de passe');toggle.setAttribute('title','Afficher le mot de passe');toggle.setAttribute('aria-pressed','false')}}
+$('teacherLogin').onclick=()=>{window.location.href='enseignant.html'};
+function clearLoginFields(){['projectName','projectPassword','classCode'].forEach(id=>{const el=$(id);if(el)el.value=''});const p=$('projectPassword');if(p)p.type='password';const toggle=$('toggleProjectPassword');if(toggle){toggle.textContent='👁';toggle.setAttribute('aria-label','Afficher le mot de passe');toggle.setAttribute('title','Afficher le mot de passe');toggle.setAttribute('aria-pressed','false')}}
 load();
 clearLoginFields();
 window.addEventListener('pageshow',clearLoginFields);
