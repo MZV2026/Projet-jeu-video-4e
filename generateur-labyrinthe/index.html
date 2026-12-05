@@ -122,7 +122,12 @@ function exportSVG(){
  if(include&&path.length){const points=path.map(i=>`${(i%W+.5)*cellW},${(Math.floor(i/W)+.5)*cellH}`).join(' ');svg.push(`<polyline points="${points}" fill="none" stroke="#e44769" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)}
  if($('showStart').checked)svg.push(`<circle cx="${cellW/2}" cy="${cellH/2}" r="${Math.min(cellW,cellH)*.28}" fill="${sc}"/>`);
  if($('showExit').checked)svg.push(`<circle cx="${(W-.5)*cellW}" cy="${(H-.5)*cellH}" r="${Math.min(cellW,cellH)*.28}" fill="${ec}"/>`);
- let wallNumber=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)],px=x*cellW,py=y*cellH;const addWall=d=>{wallNumber++;svg.push(`<path id="mur-${wallNumber}" d="${d}" fill="none" stroke="${wc}" stroke-width="${wall}" stroke-linecap="square"/>`)};if(c.walls&1)addWall(`M ${px} ${py} H ${px+cellW}`);if(c.walls&8)addWall(`M ${px} ${py} V ${py+cellH}`);if(x===W-1&&(c.walls&2))addWall(`M ${px+cellW} ${py} V ${py+cellH}`);if(y===H-1&&(c.walls&4))addWall(`M ${px} ${py+cellH} H ${px+cellW}`)}
+ const horizontal=Array.from({length:H+1},()=>Array(W).fill(false));
+ const vertical=Array.from({length:H},()=>Array(W+1).fill(false));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=maze[idx(x,y)];if(c.walls&1)horizontal[y][x]=true;if(c.walls&8)vertical[y][x]=true;if(x===W-1&&(c.walls&2))vertical[y][W]=true;if(y===H-1&&(c.walls&4))horizontal[H][x]=true}
+ let wallNumber=0;const addWall=d=>{wallNumber++;svg.push(`<path id="mur-${wallNumber}" d="${d}" fill="none" stroke="${wc}" stroke-width="${wall}" stroke-linecap="square"/>`)};
+ for(let y=0;y<=H;y++){let x=0;while(x<W){if(!horizontal[y][x]){x++;continue}const start=x;while(x<W&&horizontal[y][x])x++;addWall(`M ${start*cellW} ${y*cellH} H ${x*cellW}`)}}
+ for(let x=0;x<=W;x++){let y=0;while(y<H){if(!vertical[y][x]){y++;continue}const start=y;while(y<H&&vertical[y][x])y++;addWall(`M ${x*cellW} ${start*cellH} V ${y*cellH}`)}}
  svg.push('</svg>');
  download(new Blob([svg.join('\\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
  $('message').textContent=include?'SVG exporté avec le chemin solution.':'SVG exporté sans le chemin solution.';
