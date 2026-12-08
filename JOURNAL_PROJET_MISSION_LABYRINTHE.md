@@ -1,0 +1,183 @@
+# Journal de bord — Mission Labyrinthe
+
+**Dépôt :** MZV2026/Projet-jeu-video-4e  
+**Site élèves :** https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/  
+**Portail enseignant :** https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/enseignant.html  
+**Générateur de labyrinthes :** https://mzv2026.github.io/Projet-jeu-video-4e/generateur-labyrinthe/  
+**Branche principale :** `main`
+
+Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges du jeu, site de gestion de projet, portail enseignant, générateur de labyrinthes, sécurité et sauvegardes, ressources pédagogiques et évaluation.
+
+## Règles de mise à jour
+
+1. Ajouter une entrée datée à chaque séance de travail significative.
+2. Noter les fichiers créés ou modifiés, les commits/PR et les décisions prises.
+3. Ne passer une tâche à « terminée » qu'après vérification.
+4. Distinguer les vérifications statiques du code, les tests SQL simulés, les essais dans un navigateur et les tests réalisés par les élèves.
+5. Signaler explicitement les limites et les points restant à confirmer.
+6. Actualiser ce journal à chaque étape importante ; conserver les idées mises en attente sans les présenter comme des travaux terminés.
+
+## Présentation et cahier des charges pédagogique
+
+- Projet destiné aux élèves de 4e, en binômes, sur environ 12 heures.
+- Objectif : concevoir et programmer dans Scratch un jeu vidéo 2D de labyrinthe.
+- Écrans obligatoires : accueil, règles, jeu, victoire, défaite et crédits.
+- Depuis l'accueil, accès au jeu et aux règles ; la lecture des règles n'est pas un passage obligatoire.
+- Personnage piloté par les quatre flèches ; présence d'un départ et d'une sortie.
+- Les murs bloquent le personnage sans enlever de vie ni de points.
+- Chronomètre visible ; mode et durée indiqués dans les règles. Il démarre au lancement du jeu, s'arrête à la fin et se réinitialise au redémarrage.
+- Victoire si la sortie est atteinte avant la fin du temps ; défaite si le temps est écoulé avant la sortie.
+- Depuis les écrans de fin : possibilité de rejouer ou de revenir à l'accueil, avec réinitialisation du personnage et des variables.
+- Images, sons et musiques avec licence autorisant l'usage ; sources indiquées dans les crédits.
+- Extensions facultatives : vies (non perdues lors d'une collision), score, objets, bonus/malus, personnages secondaires, niveaux, difficulté progressive, animations, sons et meilleurs temps.
+
+## Historique du projet
+
+## Novembre 2026 — Définition du projet de jeu
+
+- Définition d'un projet de jeu vidéo de labyrinthe pour les élèves de 4e.
+- Choix d'un travail en binômes sur une durée d'environ 12 heures.
+- Définition des écrans obligatoires, des règles de déplacement, des collisions, du chronomètre et des conditions de victoire/défaite.
+- Distinction entre fonctions obligatoires et extensions facultatives.
+- Décision de faire du jeu un support de démarche de projet, et pas uniquement un exercice de programmation.
+
+## 20 novembre 2026 — Réflexion sur le portail élèves
+
+- Échange sur la création d'un site internet à destination des élèves.
+- Volonté de disposer d'une page d'accueil servant de portail vers les différentes étapes du projet.
+- Le besoin évolue vers un espace de suivi du travail des binômes : tâches, planning, réalisation, tests et historique.
+- Décision de garder le portail de gestion distinct des outils de programmation.
+
+## Fin novembre 2026 — Construction du site de gestion de projet
+
+- Création progressive du site dans le dépôt `MZV2026/Projet-jeu-video-4e`.
+- Mise en place de la connexion des binômes par nom de projet, mot de passe et code de classe.
+- Création des rubriques : tableau de bord, Mon jeu, Mes tâches, planning Gantt, Réalisation/programmation, Tests/validation, Historique et Espace enseignant.
+- Mise en place du stockage des projets dans Supabase.
+- Ajout du glisser-déposer des tâches et des éléments du planning.
+- Ajout des réglages de début et de durée des tâches dans le Gantt.
+- Identification des responsables par couleur : élève 1, élève 2 ou les deux.
+- Décision de faire de l'actualisation du Gantt une actualisation cohérente des autres rubriques liées au suivi.
+- Suppression des statuts individuels redondants pour simplifier le suivi.
+- Mise en place de compteurs des tâches obligatoires : 11 tâches de réalisation/programmation et 3 tâches d'intégration/tests, soit 14 tâches obligatoires.
+- Ajout de la tâche : « Dessiner et réaliser le décor du labyrinthe : murs, chemin, départ et sortie ».
+- Mise en place de règles d'antériorité sous forme d'avertissements, sans blocage systématique.
+- Préparation de l'impression de deux exemplaires du planning sur une feuille A4 portrait.
+- Plusieurs corrections CSS d'impression ont été publiées ; un essai réel sur imprimante reste à effectuer.
+
+## Début décembre 2026 — Développement du générateur de labyrinthes
+
+- Création d'un outil indépendant du site de gestion.
+- Format de référence : scène Scratch de 480 × 360 pixels.
+- Réglage initial : 20 colonnes × 15 lignes ; la taille des cases est recalculée pour remplir la scène.
+- Dimensions du labyrinthe ajustables.
+- Trois niveaux de difficulté : Facile, Moyen et Difficile.
+- Génération du labyrinthe par parcours en profondeur (DFS), avec ouverture contrôlée de passages selon la difficulté.
+- Calcul du chemin solution par parcours en largeur (BFS).
+- Départ et arrivée aux coins opposés, avec ouvertures de bord.
+- Personnalisation des couleurs du fond extérieur, des murs, du sol, du départ et de l'arrivée.
+- Réglage de l'épaisseur des murs.
+- Exports disponibles : PNG, SVG et impression.
+- Abandon de l'export JSON : il a été jugé trop complexe à exploiter par des élèves de 4e. La détection des collisions est envisagée dans Scratch avec le bloc de détection de couleur.
+- Ajout d'options indépendantes pour afficher le chemin solution dans l'aperçu et l'inclure dans les exports PNG/SVG, ainsi que pour matérialiser le départ et la sortie.
+
+## 5 décembre 2026 — Correction de l'export SVG et tutoriel Scratch
+
+- Problème initial : les murs étaient regroupés dans un seul élément SVG, ce qui ne permettait pas de sélectionner les différents traits séparément dans Scratch.
+- Première correction : export des murs sous forme d'éléments distincts ; les traits continus restaient toutefois fragmentés en plusieurs portions sélectionnables.
+- Correctif suivant : fusion des segments de murs adjacents et alignés en un élément SVG par trait continu.
+- PR #25 fusionnée ; commit `4a2b2147edea18cdffd1bf8367dd70898bb17462`.
+- L'utilisateur a importé le SVG dans Scratch et confirmé que le résultat était correct : chaque trait continu peut être sélectionné comme un objet entier.
+- Création d'un tutoriel PDF illustré pour expliquer l'import du SVG comme arrière-plan dans Scratch 3.
+- Fichier remis : `tutoriel_importer_svg_scratch.pdf`.
+
+## 6 décembre 2026 — Audit initial du site et séparation de l'espace enseignant
+
+- Audit du fichier `mission-labyrinthe/index.html`.
+- Constat initial : l'ancien code enseignant était directement présent dans le JavaScript ; le verrou d'accès était un simple contrôle d'interface et non une authentification sécurisée.
+- Constat initial : l'espace enseignant s'appuyait sur les données du projet actif et ne récupérait pas réellement tous les projets.
+- Autres points repérés : navigation sans contrôle de rôle, validations qui n'étaient pas suffisamment protégées côté serveur et risque de perte de la dernière sauvegarde différée lors d'un changement de page.
+- Décision de séparer clairement le portail enseignant du site élève.
+- Création de `mission-labyrinthe/enseignant.html`.
+- Le portail enseignant utilise l'authentification Supabase par e-mail/mot de passe, puis vérifie l'autorisation dans `teacher_access`.
+- Le portail affiche les projets, compteurs, recherche, tâches, planning, validations, audit, historique et date de modification.
+- Le portail est conçu en lecture seule pour les données des projets.
+- Sur la page élève, retrait de l'ancien code enseignant et redirection vers `enseignant.html`.
+- PR #26 fusionnée dans `main` ; commit `83c34a31c0c3d7d7cac4b8086330b81ec5bac7c9`.
+- Après fusion, les deux fichiers ont été relus sur `main` ; les fins HTML ont été contrôlées.
+- Les tests complets dans un navigateur et la publication effective après propagation GitHub Pages n'ont pas été revendiqués à cette étape.
+
+## 7–8 décembre 2026 — Configuration Supabase et sécurisation des inscriptions
+
+- Configuration de la table `teacher_access` : activation de RLS, droit SELECT pour les utilisateurs authentifiés et politique permettant à chacun de lire sa propre autorisation.
+- Création/vérification de la fonction `public.is_teacher()`, en `SECURITY DEFINER`, qui vérifie la présence de l'utilisateur dans `teacher_access`.
+- Politiques de la table `projects` :
+  - SELECT : propriétaire du projet ou enseignant autorisé ;
+  - INSERT : création de son propre projet ;
+  - UPDATE : propriétaire du projet ou enseignant autorisé.
+- Retrait des permissions `TRUNCATE`, `TRIGGER` et `REFERENCES` sur `projects` pour les rôles `anon` et `authenticated`.
+- Création de la table `registration_attempts`, activation de RLS et restriction des droits à `service_role`.
+- Création de la fonction SQL `check_registration_attempt` pour limiter les tentatives d'inscription.
+- Ajout du secret `RATE_LIMIT_SECRET` dans Supabase ; sa valeur n'est pas consignée dans ce journal.
+- Modification et déploiement de l'Edge Function `create-student-project` : contrôle des tentatives, empreinte HMAC de l'adresse IP, vérifications des données et réduction des détails techniques retournés au client.
+- Essai utilisateur avec un mauvais code de classe : réponse 403 et tentative enregistrée.
+- Essai utilisateur avec le bon code : création du projet réussie, reconnexion réussie et projet visible dans le portail enseignant.
+- Point restant : confirmer dans les journaux que l'en-tête utilisé pour récupérer l'IP est bien présent et correctement traité. Le quota par IP peut être partagé par plusieurs élèves derrière une même connexion.
+
+## 8 décembre 2026 — Tests croisés des politiques RLS
+
+- Comptes de test utilisés :
+  - compte A : `494ff0fb-3a3e-48b3-80c9-89cd276c6e5c` ;
+  - compte B : `6082001a-d616-4b5d-a6b2-baad7d584fa3` ;
+  - compte enseignant autorisé : `fbfd06d3-40be-4030-8e79-e9a15480a98e`.
+- Simulation initiale imparfaite : `auth.uid()` renvoyait `null` lorsque le claim individuel était défini de manière isolée.
+- Correction de la simulation : définition du claim complet `request.jwt.claims`, puis vérification de `current_user = authenticated` et de l'identité renvoyée par `auth.uid()`.
+- Test de lecture avec le compte A : seul son propre projet est visible.
+- Test de modification du projet B par le compte A : résultat « Success. No rows returned » ; la modification est donc bloquée dans la transaction simulée.
+- Test de lecture avec le compte enseignant : quatre projets sont visibles.
+- Test de modification du projet B par l'enseignant : une ligne est retournée, ce qui confirme que l'UPDATE est autorisé dans la transaction simulée.
+- Exécution du `ROLLBACK`, puis vérification indépendante : le nom du projet B est revenu à `TEST-EQUIPE-B`.
+- Bilan : les quatre contrôles principaux ont donné les résultats attendus dans les transactions SQL simulées.
+- Limite : ces tests vérifient les politiques RLS dans un contexte SQL simulé ; ils ne constituent pas une validation complète de la sécurité de toute l'application en conditions réelles.
+
+## État actuel des chantiers
+
+- **Site élèves :** principales rubriques et fonctions de suivi développées ; audit de sécurité et fiabilité des sauvegardes à terminer ; tests réels du parcours à effectuer.
+- **Portail enseignant :** page séparée créée et publiée dans le dépôt ; authentification et contrôle `teacher_access` prévus ; configuration Supabase et tests en conditions réelles à poursuivre.
+- **Générateur de labyrinthes :** fonctions de génération et exports PNG/SVG/print développés ; import SVG testé et validé par l'utilisateur dans Scratch ; conserver la logique des traits continus.
+- **Sécurité Supabase :** quatre contrôles RLS principaux réussis en simulation SQL ; autres tables, fonctions, API et comportements réels encore à auditer.
+- **Sauvegardes :** mécanisme distant et stockage local présents ; le risque de perte de la dernière sauvegarde différée lors d'un changement de page reste à examiner.
+- **Fiches et séquences pédagogiques :** à construire.
+- **Évaluation :** grille et bilan final des binômes à construire.
+
+## Prochaines étapes ordonnées
+
+1. Terminer l'audit RLS de toutes les tables et examiner les fonctions SQL, vues, triggers et Edge Functions.
+2. Vérifier la sécurité de l'inscription, les secrets et la limitation de tentatives ; contrôler les journaux de l'Edge Function.
+3. Fiabiliser les sauvegardes : sauvegarde différée, confirmation de succès, erreurs réseau, reconnexion et changement de page.
+4. Tester dans un navigateur réel le parcours complet avec deux comptes élèves et un compte enseignant : inscription, connexion, visibilité des projets, modifications, planning et validations.
+5. Tester l'affichage sur ordinateur, tablette et smartphone, ainsi que l'impression réelle des deux plannings sur une feuille A4.
+6. Analyser le programme de technologie du cycle 4 (2024) et le guide d'accompagnement ; construire une correspondance précise entre le projet, les activités, les connaissances et compétences.
+7. Construire les fiches d'activités et les traces écrites séance par séance.
+8. Construire une grille d'évaluation distinguant démarche de projet, coopération et compétences techniques.
+9. Préparer le bilan individuel et collectif des binômes.
+
+## Idées conservées pour plus tard
+
+- **Character Lab :** générateur indépendant de personnages personnalisables (univers, dimensions, apparence, style, accessoires, poses, palettes et exports PNG/spritesheet, éventuellement SVG avec éléments séparés).
+- **Sound Lab :** banque de bruitages et d'ambiances sonores avec classement, recherche, écoute, téléchargement et indication des licences ; éventuellement création de sons simples.
+- Décision : ces outils sont mis en attente jusqu'à la stabilisation du site et des supports pédagogiques.
+
+## Modèle pour les prochaines entrées
+
+Pour chaque séance de travail, ajouter une entrée selon cette structure :
+
+### [Date] — [Titre de l'intervention]
+
+- **Objectif :** ...
+- **Actions réalisées :** ...
+- **Fichiers / composants modifiés :** ...
+- **Décisions prises :** ...
+- **Résultats et niveau de validation :** préciser s'il s'agit d'une lecture de code, d'un test SQL, d'un essai navigateur ou d'un test en classe.
+- **Limites / points restant à vérifier :** ...
+- **Prochaines étapes :** ...
