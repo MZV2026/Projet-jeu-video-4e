@@ -154,6 +154,18 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - **Limites / points restant à vérifier :** exécuter le script SQL **avant** de publier les pages (sinon le portail enseignant ne charge plus) ; rejouer les deux tests SQL fournis en fin de script ; revalider depuis le portail les étapes déjà validées auparavant.
 - **Prochaines étapes :** test réel avec deux comptes élèves et le compte enseignant ; fiches d'activités.
 
+## 10 décembre 2026 — Validations simplifiées et note finale sur 20 (Claude)
+
+- **Objectif :** alléger le suivi enseignant. Trois validations seulement : recensement des tâches, planning, projet final noté.
+- **Décisions prises :** note finale calculée sur les seules fonctions obligatoires (/20), améliorations facultatives en bonus (+0,5 chacune, bonus maximal 2, note plafonnée à 20) ; la démarche de projet ne compte pas dans la note ; aucun ordre imposé entre les étapes ; la grille détaillée et la note sont visibles par le binôme.
+- **Actions réalisées :**
+  - `mission-labyrinthe/grille.js` : barème partagé (8 fonctions obligatoires issues des parties 02 à 10 du cahier des charges : écrans 3, déplacements 2, collisions 3, chronométrage 3, victoire/défaite 3, nouvelle partie 2, univers 2, crédits 2 ; chaque fonction réussie, partielle ou absente) ; à modifier à cet endroit uniquement ;
+  - portail enseignant : choix de l'étape (recensement, planning, projet final), grille du projet final avec calcul de la note en direct, refus de valider tant qu'une fonction n'est pas évaluée ; note affichée sur la carte du binôme ;
+  - page élève : trois points de validation sur le tableau de bord, état du recensement dans « Mes tâches », grille et note dans « Tests et validation », nouvelle répartition de la progression (conception 25, tâches recensées 10, recensement validé 15, planning validé 15, projet final 35) ;
+  - `supabase/2026-12-10_validations_simplifiees.sql` : étape `tasks` ajoutée, colonnes `details` (grille) et `score` (note).
+- **Résultats et niveau de validation :** 22 vérifications automatisées dans un navigateur sans interface avec un Supabase **simulé**. Non testé sur la vraie base.
+- **Limites / points restant à vérifier :** exécuter le script SQL avant de fusionner ; l'ancienne étape « fonctions obligatoires » n'est plus utilisée.
+
 ## État actuel des chantiers
 
 - **Site élèves :** principales rubriques et fonctions de suivi développées ; audit de sécurité et fiabilité des sauvegardes à terminer ; tests réels du parcours à effectuer.
