@@ -5,6 +5,18 @@
 **Portail enseignant :** https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/enseignant.html  
 **Générateur de labyrinthes :** https://mzv2026.github.io/Projet-jeu-video-4e/generateur-labyrinthe/  
 **Branche principale :** `main`
+**Dernière mise à jour du journal :** 10 décembre 2026
+
+### Ressources du projet
+
+| Ressource | Où | État |
+|---|---|---|
+| Cahier des charges du jeu (v2, corrigé le 9 décembre) | fichier enseignant (PDF, hors dépôt) | distribué en v1 ; v2 à redistribuer |
+| Fiche de conception fonctionnelle v6 | fichier enseignant (PDF, hors dépôt) | distribuée aux élèves |
+| Fiche Activité 1 « Du cahier des charges au synoptique » | Claude Docs (version modifiable) + PDF 2 pages A4 | prête, version pour les prochaines classes |
+| Quiz du cahier des charges | `Quiz_CDCF_labyrinthe_4e.html` | en ligne |
+| Scripts Supabase | dossier `supabase/` | exécutés le 9 et le 10 décembre |
+| Barème de la note finale | `mission-labyrinthe/grille.js` | provisoire (/20), probablement /40 à définir |
 
 Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges du jeu, site de gestion de projet, portail enseignant, générateur de labyrinthes, sécurité et sauvegardes, ressources pédagogiques et évaluation.
 
@@ -29,7 +41,8 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - Victoire si la sortie est atteinte avant la fin du temps ; défaite si le temps est écoulé avant la sortie.
 - Depuis les écrans de fin : possibilité de rejouer ou de revenir à l'accueil, avec réinitialisation du personnage et des variables.
 - Images, sons et musiques avec licence autorisant l'usage ; sources indiquées dans les crédits.
-- Extensions facultatives : vies (non perdues lors d'une collision), score, objets, bonus/malus, personnages secondaires, niveaux, difficulté progressive, animations, sons et meilleurs temps.
+- Extensions facultatives : vies (non perdues lors d'une collision), score, objets, bonus/malus, personnages secondaires, niveaux, difficulté progressive, animations, effets sonores supplémentaires et meilleurs temps.
+- Suivi par l'enseignant : trois validations (recensement des tâches, planning, projet final). La note finale porte uniquement sur le jeu : fonctions obligatoires notées réussies, partielles ou absentes, améliorations facultatives en bonus.
 
 ## Historique du projet
 
@@ -153,6 +166,7 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - **Résultats et niveau de validation :** contrôle syntaxique des scripts et 16 vérifications automatisées dans un navigateur sans interface, avec un Supabase **simulé** (aucun appel réel). Non testé sur la vraie base.
 - **Limites / points restant à vérifier :** exécuter le script SQL **avant** de publier les pages (sinon le portail enseignant ne charge plus) ; rejouer les deux tests SQL fournis en fin de script ; revalider depuis le portail les étapes déjà validées auparavant.
 - **Prochaines étapes :** test réel avec deux comptes élèves et le compte enseignant ; fiches d'activités.
+- **Mise en service :** script SQL exécuté et PR #27 fusionnée par l'enseignant le 9 décembre.
 
 ## 10 décembre 2026 — Validations simplifiées et note finale sur 20 (Claude)
 
@@ -164,34 +178,50 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
   - page élève : trois points de validation sur le tableau de bord, état du recensement dans « Mes tâches », grille et note dans « Tests et validation », nouvelle répartition de la progression (conception 25, tâches recensées 10, recensement validé 15, planning validé 15, projet final 35) ;
   - `supabase/2026-12-10_validations_simplifiees.sql` : étape `tasks` ajoutée, colonnes `details` (grille) et `score` (note).
 - **Résultats et niveau de validation :** 22 vérifications automatisées dans un navigateur sans interface avec un Supabase **simulé**. Non testé sur la vraie base.
-- **Limites / points restant à vérifier :** exécuter le script SQL avant de fusionner ; l'ancienne étape « fonctions obligatoires » n'est plus utilisée.
+- **Limites / points restant à vérifier :** l'ancienne étape « fonctions obligatoires » n'est plus utilisée ; le barème est provisoire (probablement sur 40) : modifier alors `grille.js` **et** la contrainte SQL `project_approvals_score_check` (actuellement 0 à 20).
+- **Mise en service :** script SQL exécuté et PR #28 fusionnée par l'enseignant le 10 décembre ; essai réel du portail avec la grille encore à faire.
+
+## 9–10 décembre 2026 — Supports pédagogiques : activité 1 et cahier des charges v2 (Claude)
+
+- **Objectif :** produire la première fiche d'activité et corriger les incohérences des documents distribués.
+- **Cahier des charges v2 :** mise en page d'origine conservée, texte corrigé : « rejouer ou quitter » remplacé par « rejouer ou revenir à l'accueil » (écrans de fin et partie 06) ; « Effets sonores et musique » remplacé par « Effets sonores supplémentaires » dans les améliorations facultatives (la musique reste attendue, partie 07) ; la phrase sur le site de suivi décrit désormais ses fonctions réelles (tâches, planning, avancement, validations) au lieu de « comparer le temps prévu au temps réel et signaler les difficultés ».
+- **Fiche de conception v6 (déjà distribuée) — points relevés :** « la page Règles est facultative » contredit le cahier des charges (c'est la lecture qui est facultative, pas l'écran) ; ligne « contact avec un mur » du tableau de la page 3 redondante (condition = événement) ; numérotation en double (deux parties « 3 »).
+- **Fiche Activité 1 « Du cahier des charges au synoptique » :** fusion de la fiche v6 et de propositions nouvelles : problématique, jeu exemple et quiz, classement des exigences (obligatoire / facultative / partie du cahier des charges), questions « J'argumente », tableau « Quand… / Si… / Alors… » (passerelle vers l'algorithme, étape 03 du cahier des charges), écrans à dessiner, synoptique à compléter (deux écrans sans nom, flèches à tracer), bilan à trous. Corrigé dans un onglet séparé. Tient sur 2 pages A4.
+- **Format retenu pour les prochaines fiches :** en-tête modernisé (bandeau séquence / activité / date / cycle 4 · 4e et tableau compétences du programme 2024 / connaissances associées), sans lignes nom du jeu / équipe / développeurs ; compétences en 7–8 pt ; texte justifié hors tableaux et schémas ; 2 pages A4 ; schémas à compléter laissant davantage de travail aux élèves.
+- **Document de travail « Séance 1 »** (Claude Docs) : contient un brouillon de recensement des tâches (formulation d'une tâche, tableau tâche / famille / responsable / antériorité, contrainte d'antériorité décor → collisions) à réutiliser pour l'activité 2.
+- **Limites :** le jeu exemple Scratch évoqué dans la fiche reste à créer ; les renvois du quiz vers « Fiche de conception, parties 1 à 3 » ne correspondent plus à la fiche Activité 1.
 
 ## État actuel des chantiers
 
-- **Site élèves :** principales rubriques et fonctions de suivi développées ; audit de sécurité et fiabilité des sauvegardes à terminer ; tests réels du parcours à effectuer.
-- **Portail enseignant :** page séparée ; authentification, contrôle `teacher_access` et enregistrement des validations (table `project_approvals`, 9 décembre) ; tests en conditions réelles à poursuivre.
-- **Générateur de labyrinthes :** fonctions de génération et exports PNG/SVG/print développés ; import SVG testé et validé par l'utilisateur dans Scratch ; conserver la logique des traits continus.
-- **Sécurité Supabase :** quatre contrôles RLS principaux réussis en simulation SQL ; autres tables, fonctions, API et comportements réels encore à auditer.
-- **Sauvegardes :** mécanisme distant et stockage local présents ; le risque de perte de la dernière sauvegarde différée lors d'un changement de page reste à examiner.
-- **Fiches et séquences pédagogiques :** à construire.
-- **Évaluation :** grille et bilan final des binômes à construire.
+| Chantier | État au 10 décembre 2026 |
+|---|---|
+| **Site élèves** | Rubriques et suivi en place ; sauvegarde fiabilisée (pastille d'état, renouvellement de session, envoi à la fermeture) ; trois validations, grille et note visibles. Parcours complet à tester en conditions réelles. |
+| **Portail enseignant** | Connexion sécurisée et `teacher_access` ; enregistrement des trois validations ; grille du projet final avec calcul de la note. Essai réel de la grille à faire. |
+| **Évaluation** | Grille du projet final en place (fonctions obligatoires + bonus des options) ; barème provisoire sur 20, à fixer (probablement sur 40). |
+| **Sécurité Supabase** | RLS de `projects` testé en simulation SQL ; `project_approvals` protégée (écriture enseignant seulement). Autres tables, fonctions et Edge Function à auditer ; en-tête IP de la limitation des inscriptions à vérifier. |
+| **Générateur de labyrinthes** | Terminé : génération, exports PNG/SVG/impression ; import SVG validé dans Scratch ; tutoriel PDF fourni. |
+| **Cahier des charges** | v2 corrigée ; à redistribuer. |
+| **Fiches d'activités** | Activité 1 prête (conception fonctionnelle et synoptique). Activités suivantes à construire. |
+| **Ressources de classe** | Quiz en ligne ; jeu exemple Scratch à créer ; impression A4 du planning à essayer. |
 
 ## Prochaines étapes ordonnées
 
-1. Terminer l'audit RLS de toutes les tables et examiner les fonctions SQL, vues, triggers et Edge Functions.
-2. Vérifier la sécurité de l'inscription, les secrets et la limitation de tentatives ; contrôler les journaux de l'Edge Function.
-3. Fiabiliser les sauvegardes : sauvegarde différée, confirmation de succès, erreurs réseau, reconnexion et changement de page.
-4. Tester dans un navigateur réel le parcours complet avec deux comptes élèves et un compte enseignant : inscription, connexion, visibilité des projets, modifications, planning et validations.
-5. Tester l'affichage sur ordinateur, tablette et smartphone, ainsi que l'impression réelle des deux plannings sur une feuille A4.
-6. Analyser le programme de technologie du cycle 4 (2024) et le guide d'accompagnement ; construire une correspondance précise entre le projet, les activités, les connaissances et compétences.
-7. Construire les fiches d'activités et les traces écrites séance par séance.
-8. Construire une grille d'évaluation distinguant démarche de projet, coopération et compétences techniques.
-9. Préparer le bilan individuel et collectif des binômes.
+1. **Tester en conditions réelles** le parcours complet avec deux comptes élèves et le compte enseignant : inscription, sauvegarde (pastille), soumission du planning, trois validations, grille et note visibles par le binôme.
+2. **Fixer le barème définitif** (probablement sur 40) : mettre à jour `grille.js` et la contrainte SQL `project_approvals_score_check`.
+3. **Créer le jeu exemple Scratch** utilisé dans l'activité 1 (de préférence avec un défaut volontaire, par exemple un chronomètre non remis à zéro).
+4. **Mettre à jour le quiz** : renvois vers les parties de la fiche Activité 1 au lieu de « Fiche de conception, parties 1 à 3 ».
+5. **Construire l'activité 2** : recensement des tâches et planning (à partir du brouillon du document « Séance 1 »), avec la validation du recensement puis du planning sur le site.
+6. **Construire les activités de réalisation** : programmation guidée (déplacements, collisions par couleur, chronométrage, écrans, réinitialisation) et une activité de tests s'appuyant sur le tableau de la partie 10 du cahier des charges (ajouter « résultat obtenu » et « correction »).
+7. **Améliorer la vérification des tâches** sur le site : reconnaissance par mots-clés plutôt que par les 22 premiers caractères, pour que les élèves puissent formuler leurs tâches avec leurs propres mots.
+8. **Finir l'audit de sécurité** : autres tables, fonctions SQL, Edge Function `create-student-project` et ses journaux.
+9. **Essayer l'impression** des deux plannings sur une feuille A4 et l'affichage sur tablette et smartphone.
+10. **Préparer le bilan** individuel et collectif des binômes ; en parler au référent RGPD de l'établissement (données hébergées chez Supabase).
 
 ## Idées conservées pour plus tard
 
 - **Character Lab :** générateur indépendant de personnages personnalisables (univers, dimensions, apparence, style, accessoires, poses, palettes et exports PNG/spritesheet, éventuellement SVG avec éléments séparés).
 - **Sound Lab :** banque de bruitages et d'ambiances sonores avec classement, recherche, écoute, téléchargement et indication des licences ; éventuellement création de sons simples.
+- **Temps réel et difficultés :** permettre aux binômes de noter le temps réellement passé sur chaque tâche et de signaler une difficulté (retiré du cahier des charges v2 tant que le site ne le propose pas).
 - Décision : ces outils sont mis en attente jusqu'à la stabilisation du site et des supports pédagogiques.
 
 ## Modèle pour les prochaines entrées
