@@ -140,10 +140,24 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - Bilan : les quatre contrôles principaux ont donné les résultats attendus dans les transactions SQL simulées.
 - Limite : ces tests vérifient les politiques RLS dans un contexte SQL simulé ; ils ne constituent pas une validation complète de la sécurité de toute l'application en conditions réelles.
 
+## 9 décembre 2026 — Validations réservées à l'enseignant, fiabilité des sauvegardes (Claude)
+
+- **Objectif :** corriger le fait qu'un binôme pouvait valider lui-même ses étapes (onglet « Espace enseignant » encore présent sur la page élève, validations stockées dans `project_data`, modifiable par le binôme) alors que le portail enseignant était en lecture seule.
+- **Actions réalisées :**
+  - nouvelle table `project_approvals` (une ligne par projet et par étape), RLS : lecture par le binôme propriétaire ou un enseignant, écriture uniquement par un enseignant (`is_teacher()`), aucune suppression ; script `supabase/2026-12-09_validations_enseignant.sql` ;
+  - page élève : suppression de l'onglet et du formulaire enseignant ; les validations sont lues dans `project_approvals` ; les anciennes valeurs `project_data.approvals` sont ignorées ;
+  - validation du planning liée à la date de soumission (`planSubmittedAt`) : toute modification ultérieure du planning rend l'ancienne validation caduque ;
+  - portail enseignant : formulaire « Enregistrer une décision » (étape, Validée / À reprendre, remarque visible par le binôme) ; refus de valider un planning non soumis ;
+  - sauvegardes : pastille d'état visible (Enregistré / Enregistrement… / Non enregistré — cliquer pour réessayer), renouvellement automatique du jeton de session, envoi de la dernière modification à la fermeture ou au changement d'onglet, avertissement avant de quitter si une modification n'est pas enregistrée ;
+  - suppression de la copie locale (`localStorage`) du projet sur les postes partagés ; historique limité à 300 événements ; le bouton « Actualiser » n'écrit plus dans l'historique ; doublon de formulation corrigé dans la tâche de référence du personnage.
+- **Résultats et niveau de validation :** contrôle syntaxique des scripts et 16 vérifications automatisées dans un navigateur sans interface, avec un Supabase **simulé** (aucun appel réel). Non testé sur la vraie base.
+- **Limites / points restant à vérifier :** exécuter le script SQL **avant** de publier les pages (sinon le portail enseignant ne charge plus) ; rejouer les deux tests SQL fournis en fin de script ; revalider depuis le portail les étapes déjà validées auparavant.
+- **Prochaines étapes :** test réel avec deux comptes élèves et le compte enseignant ; fiches d'activités.
+
 ## État actuel des chantiers
 
 - **Site élèves :** principales rubriques et fonctions de suivi développées ; audit de sécurité et fiabilité des sauvegardes à terminer ; tests réels du parcours à effectuer.
-- **Portail enseignant :** page séparée créée et publiée dans le dépôt ; authentification et contrôle `teacher_access` prévus ; configuration Supabase et tests en conditions réelles à poursuivre.
+- **Portail enseignant :** page séparée ; authentification, contrôle `teacher_access` et enregistrement des validations (table `project_approvals`, 9 décembre) ; tests en conditions réelles à poursuivre.
 - **Générateur de labyrinthes :** fonctions de génération et exports PNG/SVG/print développés ; import SVG testé et validé par l'utilisateur dans Scratch ; conserver la logique des traits continus.
 - **Sécurité Supabase :** quatre contrôles RLS principaux réussis en simulation SQL ; autres tables, fonctions, API et comportements réels encore à auditer.
 - **Sauvegardes :** mécanisme distant et stockage local présents ; le risque de perte de la dernière sauvegarde différée lors d'un changement de page reste à examiner.
