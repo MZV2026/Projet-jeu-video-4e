@@ -191,11 +191,24 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - **Document de travail « Séance 1 »** (Claude Docs) : contient un brouillon de recensement des tâches (formulation d'une tâche, tableau tâche / famille / responsable / antériorité, contrainte d'antériorité décor → collisions) à réutiliser pour l'activité 2.
 - **Limites :** le jeu exemple Scratch évoqué dans la fiche reste à créer ; les renvois du quiz vers « Fiche de conception, parties 1 à 3 » ne correspondent plus à la fiche Activité 1.
 
+## 10 décembre 2026 — Recensement des tâches avec les mots des élèves (Claude)
+
+- **Objectif :** que les élèves formulent leurs tâches eux-mêmes, au lieu de recopier la liste de référence.
+- **Décisions prises :** les trois évolutions proposées sont retenues ensemble.
+- **Actions réalisées :**
+  - `mission-labyrinthe/taches.js` (partagé) : les 14 points obligatoires du cahier des charges sont reconnus par **mots-clés et famille** (ex. « Faire bouger le perso avec les flèches » couvre les déplacements) ; liste de mots modifiable à un seul endroit ;
+  - « Mes tâches » : la vérification donne des **indices** (« Que doit-il se passer quand le personnage arrive contre un mur ? ») au lieu de proposer la formulation de référence ; le bouton « Ajouter » est supprimé ;
+  - le planning peut être soumis si tous les points sont reconnus **ou** si le professeur a validé le recensement : la vérification automatique devient une aide, plus un verrou ;
+  - portail enseignant : la fiche du binôme liste les points non reconnus par le site, à vérifier avec le binôme avant de valider le recensement ;
+  - les alertes d'ordre entre tâches du planning utilisent la même reconnaissance.
+- **Résultats et niveau de validation :** 15 formulations d'élèves testées (toutes reconnues, pas de faux positif sur « touches du clavier ») ; 28 vérifications automatisées dans un navigateur avec un Supabase **simulé**.
+- **Limites :** une formulation très éloignée (ex. le nom du personnage sans le mot « personnage ») ne sera pas reconnue : la validation du professeur tranche, et le mot peut être ajouté dans `taches.js`.
+
 ## État actuel des chantiers
 
 | Chantier | État au 10 décembre 2026 |
 |---|---|
-| **Site élèves** | Rubriques et suivi en place ; sauvegarde fiabilisée (pastille d'état, renouvellement de session, envoi à la fermeture) ; trois validations, grille et note visibles. Parcours complet à tester en conditions réelles. |
+| **Site élèves** | Rubriques et suivi en place ; recensement des tâches par mots-clés avec indices ; sauvegarde fiabilisée (pastille d'état, renouvellement de session, envoi à la fermeture) ; trois validations, grille et note visibles. Parcours complet à tester en conditions réelles. |
 | **Portail enseignant** | Connexion sécurisée et `teacher_access` ; enregistrement des trois validations ; grille du projet final avec calcul de la note. Essai réel de la grille à faire. |
 | **Évaluation** | Grille du projet final en place (fonctions obligatoires + bonus des options) ; barème provisoire sur 20, à fixer (probablement sur 40). |
 | **Sécurité Supabase** | RLS de `projects` testé en simulation SQL ; `project_approvals` protégée (écriture enseignant seulement). Autres tables, fonctions et Edge Function à auditer ; en-tête IP de la limitation des inscriptions à vérifier. |
@@ -209,10 +222,10 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 1. **Tester en conditions réelles** le parcours complet avec deux comptes élèves et le compte enseignant : inscription, sauvegarde (pastille), soumission du planning, trois validations, grille et note visibles par le binôme.
 2. **Fixer le barème définitif** (probablement sur 40) : mettre à jour `grille.js` et la contrainte SQL `project_approvals_score_check`.
 3. **Créer le jeu exemple Scratch** utilisé dans l'activité 1 (de préférence avec un défaut volontaire, par exemple un chronomètre non remis à zéro).
-4. **Mettre à jour le quiz** : renvois vers les parties de la fiche Activité 1 au lieu de « Fiche de conception, parties 1 à 3 ».
+4. **Quiz** : ses renvois correspondent à la fiche de conception v6 distribuée ; à adapter seulement si la fiche Activité 1 la remplace (classes suivantes).
 5. **Construire l'activité 2** : recensement des tâches et planning (à partir du brouillon du document « Séance 1 »), avec la validation du recensement puis du planning sur le site.
 6. **Construire les activités de réalisation** : programmation guidée (déplacements, collisions par couleur, chronométrage, écrans, réinitialisation) et une activité de tests s'appuyant sur le tableau de la partie 10 du cahier des charges (ajouter « résultat obtenu » et « correction »).
-7. **Améliorer la vérification des tâches** sur le site : reconnaissance par mots-clés plutôt que par les 22 premiers caractères, pour que les élèves puissent formuler leurs tâches avec leurs propres mots.
+7. **Observer en classe la reconnaissance des tâches** (fait le 10 décembre) : noter les formulations d'élèves non reconnues et compléter les mots-clés de `taches.js`.
 8. **Finir l'audit de sécurité** : autres tables, fonctions SQL, Edge Function `create-student-project` et ses journaux.
 9. **Essayer l'impression** des deux plannings sur une feuille A4 et l'affichage sur tablette et smartphone.
 10. **Préparer le bilan** individuel et collectif des binômes ; en parler au référent RGPD de l'établissement (données hébergées chez Supabase).
