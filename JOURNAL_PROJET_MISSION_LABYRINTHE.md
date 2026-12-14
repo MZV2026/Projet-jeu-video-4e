@@ -204,6 +204,17 @@ Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges d
 - **Résultats et niveau de validation :** 15 formulations d'élèves testées (toutes reconnues, pas de faux positif sur « touches du clavier ») ; 28 vérifications automatisées dans un navigateur avec un Supabase **simulé**.
 - **Limites :** une formulation très éloignée (ex. le nom du personnage sans le mot « personnage ») ne sera pas reconnue : la validation du professeur tranche, et le mot peut être ajouté dans `taches.js`.
 
+## 15 décembre 2026 — Galerie des jeux et vote ouvert à tous (Claude)
+
+- **Décisions de l'enseignant :** galerie sur le site VAUBAN, page à part (lien direct https://mzv2026.github.io/Site-internet/galerie/ et activité 4 de la séquence « Mission Labyrinthe 2 ») ; dépôt des jeux par les binômes ; nom du jeu = nom du projet ; vote ouvert à tous (élèves, professeurs, familles) avec **une voix par navigateur** et **au plus 30 voix par heure depuis une même connexion** (l'adresse MAC n'est pas lisible par une page web).
+- **Base de données** (`supabase/2026-12-15_galerie.sql`) : tables `galerie_jeux` (un jeu par binôme, statut en attente / publié / à reprendre), `galerie_reglages` (vote ouvert, résultats visibles), `galerie_votes` (écrite uniquement par la fonction de vote ; jeton du navigateur unique ; empreinte HMAC de l'adresse IP, jamais l'adresse), fonction `galerie_resultats()` (résultats visibles par tous seulement quand l'enseignant les affiche), stockage `galerie` (lecture publique, 20 Mo au plus, chaque binôme n'écrit que dans son dossier).
+- **Fonction de vote** (`supabase/functions/galerie-vote/index.ts`) : vérifie vote ouvert, jeu publié, limite par connexion et jeton unique ; « Verify JWT » à désactiver.
+- **Site élèves** : carte « Déposer notre jeu dans la galerie » dans « Tests et validation » (classe, fichier .sb3 vérifié, 20 Mo au plus, état du dépôt) ; un nouveau dépôt repasse en attente.
+- **Portail enseignant** : section « Galerie et vote » (liste des jeux, essai, correction de la classe, publier / à reprendre avec remarque, cases « Vote ouvert » et « Résultats visibles par tous », tableau des résultats).
+- **Résultats et niveau de validation :** 12 vérifications de la page galerie (vote, mémorisation, résultats, lecteur, croix tactile, aperçu enseignant) et 10 vérifications du dépôt et de la modération, avec un Supabase **simulé** ; tests précédents inchangés (22/22, 6/6). Non testé sur la vraie base.
+- **Limites :** une personne qui change de navigateur peut revoter (choix assumé) ; derrière une même connexion, 30 voix par heure au plus ; les fichiers déposés sont lisibles par qui connaît leur adresse, même avant publication.
+- **Mise en service :** exécuter le script SQL, déployer la fonction `galerie-vote`, fusionner la PR.
+
 ## État actuel des chantiers
 
 | Chantier | État au 10 décembre 2026 |
